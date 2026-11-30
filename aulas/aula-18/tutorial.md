@@ -1,166 +1,99 @@
 # Aula 18 — SMTP por dentro e primeira configuração do Postfix
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 125 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- explicar o papel do SMTP;
-- diferenciar MUA, MTA e armazenamento da caixa postal;
-- instalar e configurar um Postfix para entrega local;
-- realizar uma sessão SMTP manual;
-- interpretar respostas básicas do protocolo;
-- confirmar a entrega em Maildir;
-- utilizar serviço, porta, fila e logs no diagnóstico.
-
-## 1. Arquitetura inicial
-
-~~~text
-cliente
-  │
-  │ SMTP / TCP 25
-  ▼
-Postfix
-  │
-  ▼
-Maildir do destinatário
-~~~
-
-## 2. Instale as ferramentas
-
-Servidor:
-
-~~~bash
-sudo apt update
-sudo DEBIAN_FRONTEND=noninteractive apt install -y postfix
-~~~
-
-Cliente:
-
-~~~bash
-sudo apt update
-sudo apt install -y netcat-openbsd
-~~~
-
-## 3. Crie usuários e Maildir
-
-~~~bash
-sudo adduser alice
-sudo adduser bob
-sudo -u alice mkdir -p /home/alice/Maildir/{cur,new,tmp}
-sudo -u bob mkdir -p /home/bob/Maildir/{cur,new,tmp}
-~~~
-
-Use senhas temporárias.
-
-## 4. Configure o Postfix
-
-~~~bash
-sudo postconf -e 'myhostname = mail.empresa.test'
-sudo postconf -e 'mydomain = empresa.test'
-sudo postconf -e 'myorigin = $mydomain'
-sudo postconf -e 'inet_interfaces = all'
-sudo postconf -e 'inet_protocols = ipv4'
-sudo postconf -e 'mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain'
-sudo postconf -e 'mynetworks = 127.0.0.0/8, 192.168.50.0/24'
-sudo postconf -e 'home_mailbox = Maildir/'
-~~~
-
-Observe:
-
-~~~bash
-postconf -n
-~~~
-
-## 5. Valide antes de reiniciar
-
-~~~bash
-sudo postfix check
-sudo systemctl restart postfix
-systemctl is-active postfix
-sudo ss -lntp | grep ':25'
-~~~
-
-## 6. Faça uma sessão SMTP manual
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
 No cliente:
 
-~~~bash
-nc 192.168.50.10 25
-~~~
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-Digite:
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-~~~text
+## 2. Instalação e configuração
+SMTP transporta mensagens; MUA é o cliente de e-mail, MTA transporta, Maildir armazena. Trabalhe somente com empresa.test. No servidor, sudo apt install -y postfix; cliente: netcat-openbsd. Crie alice e bob se ainda não existirem, com senhas temporárias exclusivas. Garanta Maildir:
+```bash
+sudo -u alice mkdir -p /home/alice/Maildir/{cur,new,tmp}
+sudo -u bob mkdir -p /home/bob/Maildir/{cur,new,tmp}
+sudo cp -a /etc/postfix/main.cf /etc/postfix/main.cf.aula18.bak
+sudo postconf -e 'myhostname = mail.empresa.test'
+sudo postconf -e 'mydomain = empresa.test'
+sudo postconf -e 'myorigin = $mydomain'
+sudo postconf -e 'inet_interfaces = 127.0.0.1, 192.168.50.10'
+sudo postconf -e 'inet_protocols = ipv4'
+sudo postconf -e 'mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain'
+sudo postconf -e 'mynetworks = 127.0.0.0/8'
+sudo postconf -e 'smtpd_relay_restrictions = reject_unauth_destination'
+sudo postconf -e 'home_mailbox = Maildir/'
+sudo postfix check
+sudo systemctl restart postfix
+```
+Não configure relay para Internet nem escute em host0.
+
+## 3. Sessão SMTP
+No cliente: nc 192.168.50.10 25. Digite:
+```text
 EHLO cli.empresa.test
 MAIL FROM:<alice@empresa.test>
 RCPT TO:<bob@empresa.test>
 DATA
-Subject: Primeiro teste SMTP
+Subject: Aula 18
 From: alice@empresa.test
 To: bob@empresa.test
 
-Mensagem enviada manualmente.
+Mensagem ficticia de laboratorio.
 .
 QUIT
-~~~
+```
+Interprete os códigos 220, 250, 354 e 221. Em testes de destinatário, se RCPT for rejeitado não envie DATA; use RSET e QUIT. No servidor: sudo find /home/bob/Maildir -type f; postqueue -p; sudo journalctl -u postfix -n 60 --no-pager (consulte journal geral ou mail.log se necessário).
 
-Respostas comuns:
+## 4. Testes e homologação
 
-~~~text
-220 serviço pronto
-250 operação aceita
-354 aguardando conteúdo
-221 encerramento
-~~~
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-## 7. Confirme a entrega
+- Configuração válida e SMTP escutando apenas em loopback/lab0.
+- TCP/25 responde, sessão SMTP local concluída.
+- Mensagem encontrada no Maildir e fila/logs verificados.
 
-~~~bash
-sudo find /home/bob/Maildir/new -maxdepth 1 -type f -printf '%f\n'
-~~~
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-Leia uma mensagem indicada pelo professor.
+## 5. Incidente controlado
 
-## 8. Fila e logs
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-~~~bash
-postqueue -p
-sudo journalctl -u postfix -n 60 --no-pager
-~~~
+## 6. Portfólio e entrega — Classroom 50
 
-## 9. Ferramentas de diagnóstico e validação
+No seu repositório individual já associado ao Classroom 50, utilize:
 
-~~~bash
-postconf -n
-sudo postfix check
-systemctl is-active postfix
-sudo ss -lntp | grep ':25'
-nc 192.168.50.10 25
-postqueue -p
-sudo journalctl -u postfix -n 60 --no-pager
-sudo find /home/bob/Maildir -maxdepth 2 -type f
-~~~
-
-## 10. Troubleshooting
-
-Exemplo:
-
-~~~text
-TCP/25 responde.
-O remetente é aceito.
-O destinatário local é rejeitado.
-~~~
-
-O aluno deve localizar a causa usando evidências.
-
-## 11. Portfólio
-
-~~~text
+```text
 email/aula-18/
-├── README.md
-└── postfix-parametros.txt
-~~~
+└── README.md
+```
 
-Gere postfix-parametros.txt com postconf -n e documente sessão, fila, logs e troubleshooting.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua parâmetros postconf -n revisados e códigos SMTP. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+
+Na raiz do seu portfólio:
+
+```bash
+git status
+git remote -v
+git add email/aula-18/
+git commit -m "Aula 18 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

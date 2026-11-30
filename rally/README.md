@@ -1,22 +1,17 @@
-# Redes II — Rally de Aulas | dezembro de 2026
+# Rally de dezembro — Redes de Computadores II
 
-> IFAC · Tecnologia em Sistemas para Internet · Redes de Computadores II
+Aulas 01–16 concluídas. A partir de 01/12, siga os tutoriais numerados abaixo.
 
-Este é o roteiro vigente para os encontros de dezembro. Os tutoriais numerados continuam como leitura complementar; **use os procedimentos deste Rally** quando houver divergência, especialmente rede, firewall e serviços de e-mail.
-
-| Data | Aulas-horário | Conteúdo | Roteiro |
+| Data | Aulas-horário | Tutorial | Tema |
 |---|---|---|---|
-| 01/12 | 42–43 | FTP/SFTP/SCP | [Transferência](01-transferencia.md) |
-| 02/12 | 44–48 | SMTP/Postfix | [SMTP](02-smtp.md) |
-| 03/12 | 49–51 | POP3/IMAP | [Dovecot](03-dovecot.md) |
-| 04/12 | 52–54 | TLS/firewall local | [Segurança](04-tls-firewall.md) |
-| 08/12 | 55–59 | Gateway, NAT e Squid | [Borda e proxy](05-borda-proxy.md) |
-| 09/12 | 60–63 | Captura integrada | [tcpdump](06-tcpdump.md) |
-| 10/12 | 64–66 | Comissionamento | [Aceite](07-comissionamento.md) |
-| 11/12 | 67–69 | AV2 | [Avaliação](08-av2.md) |
-| 15/12 | 70–72 | Revisão | [Encerramento](09-encerramento.md) |
+| 01/12 | 42–43 | [17](../aulas/aula-17/tutorial.md) | FTP ativo/passivo |
+| 02/12 | 44–48 | [18](../aulas/aula-18/tutorial.md), [19](../aulas/aula-19/tutorial.md) | SMTP, Postfix e MX |
+| 03/12 | 49–51 | [20](../aulas/aula-20/tutorial.md) | Dovecot |
+| 04/12 | 52–54 | [21](../aulas/aula-21/tutorial.md), [22](../aulas/aula-22/tutorial.md) | E-mail integrado, TLS e firewall local |
+| 08/12 | 55–59 | [23](../aulas/aula-23/tutorial.md), [24](../aulas/aula-24/tutorial.md), [25](../aulas/aula-25/tutorial.md) | Firewall, NAT e Squid |
+| 09/12 | 60–63 | [26](../aulas/aula-26/tutorial.md), [27](../aulas/aula-27/tutorial.md) | tcpdump e troubleshooting integrado |
+| 10/12 | 64–66 | [28](../aulas/aula-28/tutorial.md), [29](../aulas/aula-29/tutorial.md) | Comissionamento e checkpoint |
+| 11/12 | 67–69 | [30](../aulas/aula-30/tutorial.md) | AV2 |
+| 15/12 | 70–72 | — | Revisão e recuperação |
 
-## Regras comuns
-Servidor srv-r2-sNN e cliente cli-r2-sNN já existentes. Use lab0 (192.168.50.0/24), servidor 192.168.50.10; respeite o endereço DHCP do cliente. host0 é gerenciamento e nunca é alvo de experimentos. Não execute comandos de reset de firewall, apt upgrade, nem recrie containers. Instale pacotes somente quando necessário e com orientação do docente. Se o cliente não tiver acesso aos repositórios APT, solicite provisionamento.
-
-Portfólio: rally/01-transferencia/, rally/02-smtp/ etc. README com objetivo, configuração relevante, testes e evidências. Para incidentes: sintoma, hipótese, teste, evidência, causa, correção e validação. Não envie senhas, tokens, chaves privadas ou capturas contendo credenciais. Versione somente artefatos autorizados; não faça git add indiscriminado.
+Notas em 16/12; exame final em 18/12, se necessário. Em cada aula prática: pré-diagnóstico → instalação/configuração → testes e homologação → incidente somente após liberação → documentação e envio no repositório individual Classroom 50. Não altere host0 nem exponha credenciais.

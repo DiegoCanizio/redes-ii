@@ -1,157 +1,81 @@
 # Aula 19 — Postfix, DNS e registros MX
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 125 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- explicar o papel do registro MX;
-- publicar mail.empresa.test no DNS;
-- criar e validar o MX de empresa.test;
-- relacionar DNS e SMTP sem confundir suas funções;
-- validar nome, porta, Postfix, fila e entrega separadamente;
-- diagnosticar uma inconsistência entre DNS e correio eletrônico.
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
-## 1. Fluxo esperado
+No cliente:
 
-~~~text
-bob@empresa.test
-      │
-      ▼
-empresa.test MX 10 mail.empresa.test.
-      │
-      ▼
-mail.empresa.test A 192.168.50.10
-      │
-      ▼
-TCP/25 → Postfix
-~~~
-
-## 2. Verifique o estado inicial
-
-Servidor:
-
-~~~bash
-ip -4 -br addr show lab0
-systemctl is-active bind9
-systemctl is-active postfix
-sudo ss -lntup | grep -E ':(25|53)$|:(25|53)[[:space:]]'
-~~~
-
-Cliente:
-
-~~~bash
+```bash
+ping -c 2 192.168.50.10
 resolvectl status lab0
-dig empresa.test
-~~~
+dig @192.168.50.10 empresa.test SOA
+```
 
-## 3. Adicione os registros
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-~~~bash
-sudo nano /etc/bind/db.empresa.test
-~~~
+## 2. Instalação e configuração
+Reutilize BIND e Postfix. Confirme serviço, zona e arquivos efetivos com named-checkconf, systemctl e postconf. Instale dnsutils no cliente se faltar. Faça backup do arquivo da zona empresa.test (confirme caminho no BIND; normalmente /etc/bind/db.empresa.test). Edite a zona existente:
+```dns
+mail    IN A  192.168.50.10
+@       IN MX 10 mail.empresa.test.
+```
+Evite duplicatas. Incremente o serial SOA e valide com sudo named-checkconf e sudo named-checkzone empresa.test /etc/bind/db.empresa.test (ajuste caminho). Recarregue bind9 somente se a validação passar.
 
-Adicione:
-
-~~~dns
-mail    IN  A   192.168.50.10
-@       IN  MX  10 mail.empresa.test.
-~~~
-
-Atualize o serial SOA.
-
-## 4. Valide antes de recarregar
-
-~~~bash
-sudo named-checkconf
-sudo named-checkzone empresa.test /etc/bind/db.empresa.test
-sudo systemctl reload bind9
-~~~
-
-## 5. Consulte o MX
-
-~~~bash
-dig empresa.test MX
-dig mail.empresa.test A
-dig +short empresa.test MX
-dig +short mail.empresa.test A
-~~~
-
-Esperado:
-
-~~~text
-10 mail.empresa.test.
-192.168.50.10
-~~~
-
-## 6. Separe DNS de SMTP
-
-~~~bash
-dig mail.empresa.test
-nc -vz 192.168.50.10 25
-nc -vz mail.empresa.test 25
-~~~
-
-Interprete:
-
-~~~text
-dig falha → investigar DNS
-dig funciona + TCP/25 falha → rede, firewall, porta ou serviço
-dig funciona + TCP/25 responde → avançar para SMTP
-~~~
-
-## 7. Envie usando o nome
-
-~~~bash
-nc mail.empresa.test 25
-~~~
-
-Envie uma mensagem para bob@empresa.test e confirme a Maildir.
-
-## 8. Observe um domínio público
-
-~~~bash
-dig gmail.com MX
-~~~
-
-Observe prioridades e múltiplos servidores. Não será realizado envio externo.
-
-## 9. Ferramentas de diagnóstico e validação
-
-~~~bash
-sudo named-checkconf
-sudo named-checkzone empresa.test /etc/bind/db.empresa.test
+## 3. Integração
+No cliente:
+```bash
 dig empresa.test MX
 dig mail.empresa.test A
 getent hosts mail.empresa.test
-postconf myhostname
-postconf mydomain
-postconf mydestination
-sudo postfix check
-systemctl is-active postfix
-sudo ss -lntp | grep ':25'
-postqueue -p
-sudo journalctl -u postfix -n 60 --no-pager
-~~~
+nc -vz -w 3 192.168.50.10 25
+nc -vz -w 3 mail.empresa.test 25
+```
+Repita a sessão SMTP da Aula 18 usando mail.empresa.test, com novo assunto. Confirme Maildir, fila e logs. Explique o papel do MX e a diferença entre resolver um nome e entregar uma mensagem.
 
-## 10. Troubleshooting
+## 4. Testes e homologação
 
-Possíveis sintomas:
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-~~~text
-mail.empresa.test não resolve
-o nome resolve, mas TCP/25 não responde
-DNS e porta funcionam, mas a mensagem não chega
-~~~
+- DNS retorna MX 10 mail.empresa.test. e A 192.168.50.10.
+- Conexão SMTP por nome e endereço.
+- Entrega local confirmada por mensagem com assunto identificável.
 
-O aluno deve localizar a camada responsável usando evidências.
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-## 11. Portfólio
+## 5. Incidente controlado
 
-~~~text
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
+
+## 6. Portfólio e entrega — Classroom 50
+
+No seu repositório individual já associado ao Classroom 50, utilize:
+
+```text
 email/aula-19/
 └── README.md
-~~~
+```
 
-Documente A, MX, prioridade, consultas, TCP/25, entrega e troubleshooting.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua registros A/MX e consultas. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+
+Na raiz do seu portfólio:
+
+```bash
+git status
+git remote -v
+git add email/aula-19/
+git commit -m "Aula 19 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

@@ -1,97 +1,67 @@
 # Aula 28 — Integração e comissionamento da infraestrutura
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 90 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- verificar uma infraestrutura como um conjunto de serviços dependentes;
-- construir um checklist de aceite;
-- validar serviços de ponta a ponta;
-- identificar dependências entre DHCP, DNS, aplicações e firewall;
-- registrar um estado funcional de referência.
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
-## 1. Estado esperado
+No cliente:
 
-A infraestrutura deverá reunir, conforme orientação do professor:
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-~~~text
-rede
-DHCP
-DNS
-HTTP
-FTP
-SMTP
-IMAP/POP3
-TLS
-firewall
-proxy
-~~~
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-## 2. Comissionamento
+## 2. Preparação e configuração
+Reutilize os containers persistentes, não recrie o ambiente. Consulte os arquivos e testes anteriores. Corrija somente pendências verificadas; valide a sintaxe antes de reload.
 
-Valide na ordem:
+## 3. Matriz de aceite
+Crie uma tabela com requisito, teste, resultado esperado, observado e evidência: endereço/rota, DHCP, DNS A/PTR/MX, HTTP, FTP, SMTP e Maildir, IMAP/TLS, firewall, proxy, NAT e captura se disponíveis. Confirme também que o acesso SSH de gerenciamento continua funcional. Marque não aplicável quando o recurso não foi disponibilizado.
 
-~~~text
-1. interfaces e endereçamento
-2. DHCP
-3. DNS
-4. serviços locais
-5. portas
-6. aplicações
-7. integração
-8. firewall
-9. proxy
-10. logs
-~~~
+## 4. Testes e homologação
 
-## 3. Checklist
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-### Rede
+- Matriz completa de requisitos e evidências.
+- Pendências classificadas e serviços anteriores preservados.
 
-~~~text
-[ ] servidor com endereço correto
-[ ] cliente com configuração correta
-[ ] conectividade
-~~~
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-### DHCP/DNS
+## 5. Incidente controlado
 
-~~~text
-[ ] lease
-[ ] DNS entregue ao cliente
-[ ] resolução direta
-[ ] resolução reversa quando aplicável
-[ ] MX
-~~~
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-### Aplicações
+## 6. Portfólio e entrega — Classroom 50
 
-~~~text
-[ ] HTTP
-[ ] FTP
-[ ] SMTP
-[ ] IMAP/POP3
-[ ] TLS
-~~~
+No seu repositório individual já associado ao Classroom 50, utilize:
 
-### Controle
-
-~~~text
-[ ] firewall permite somente o necessário
-[ ] proxy aplica ACL conforme requisito
-~~~
-
-## 4. Evidências
-
-Para cada item, registre uma evidência objetiva: comando, resposta, log ou captura.
-
-## 5. Portfólio
-
-~~~text
+```text
 integracao/aula-28/
-└── comissionamento.md
-~~~
+└── README.md
+```
 
-Este documento será reutilizado como referência para a preparação da avaliação final.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua comissionamento.md com a matriz. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+
+Na raiz do seu portfólio:
+
+```bash
+git status
+git remote -v
+git add integracao/aula-28/
+git commit -m "Aula 28 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

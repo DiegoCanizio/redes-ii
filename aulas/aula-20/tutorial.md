@@ -1,173 +1,87 @@
 # Aula 20 — POP3 e IMAP4 com Dovecot
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 150 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- explicar a diferença entre SMTP e protocolos de acesso à caixa postal;
-- configurar Dovecot com Maildir;
-- disponibilizar IMAP4 em TCP/143;
-- disponibilizar POP3 em TCP/110;
-- autenticar e recuperar mensagens;
-- validar configuração, serviço, portas, usuários e Maildir;
-- diagnosticar uma falha de acesso à caixa postal.
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
-Nesta etapa, as credenciais serão observadas sem TLS somente na rede isolada do laboratório.
+No cliente:
 
-## 1. Arquitetura
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-~~~text
-SMTP
-  ↓
-Postfix
-  ↓
-Maildir de bob
-  ↑
-  ├── IMAP4 TCP/143
-  └── POP3  TCP/110
-  ↑
-cliente
-~~~
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-SMTP transporta e entrega mensagens.
+## 2. Instalação e configuração
+Garanta Postfix funcional, bob com senha temporária e ao menos uma mensagem no Maildir. Instale no servidor dovecot-core dovecot-imapd dovecot-pop3d tcpdump; no cliente netcat-openbsd, se faltar. Confira dovecot --version. Faça backup de arquivos de configuração antes de editar. Preserve os blocos PAM/passdb/userdb da distribuição.
 
-IMAP e POP3 permitem acesso às mensagens armazenadas.
-
-## 2. Prepare o estado anterior
-
-~~~bash
-systemctl is-active postfix
-postconf home_mailbox
-sudo find /home/bob/Maildir -maxdepth 2 -type f
-~~~
-
-Garanta que bob possua ao menos uma mensagem.
-
-## 3. Instale o Dovecot
-
-~~~bash
-sudo apt update
-sudo apt install -y dovecot-core dovecot-imapd dovecot-pop3d tcpdump
-~~~
-
-## 4. Configure os protocolos
-
-Em `/etc/dovecot/dovecot.conf`:
-
-~~~conf
+Para Dovecot 2.3, ajuste as opções existentes:
+```conf
 protocols = imap pop3
-~~~
-
-Em `/etc/dovecot/conf.d/10-mail.conf`:
-
-~~~conf
+listen = 127.0.0.1, 192.168.50.10
 mail_location = maildir:~/Maildir
-~~~
-
-Em `/etc/dovecot/conf.d/10-auth.conf`:
-
-~~~conf
 disable_plaintext_auth = no
 auth_mechanisms = plain login
-~~~
+```
+Para 2.4 (mantenha cabeçalhos de versão e includes fornecidos pelo pacote):
+```conf
+protocols = imap pop3
+listen = 127.0.0.1, 192.168.50.10
+mail_driver = maildir
+mail_path = ~/Maildir
+auth_allow_cleartext = yes
+auth_mechanisms = plain login
+```
+Autenticação em claro é exclusivamente temporária na rede isolada. Se política ou configuração instalada não permitir, não reduza a segurança fora do laboratório. Valide sudo doveconf -n; reinicie dovecot somente se válido. Confira ss -lntp e logs.
 
-## 5. Valide antes de reiniciar
+## 3. Testes de protocolo
+Cliente IMAP: nc 192.168.50.10 143. Use a1 LOGIN bob SENHA_TEMPORARIA; a2 SELECT INBOX; a3 FETCH 1 BODY.PEEK[]; a4 LOGOUT. POP3: nc 192.168.50.10 110; USER bob; PASS SENHA_TEMPORARIA; STAT; LIST; RETR 1; QUIT. Não use DELE. Não capture payload de autenticação nem registre senha. Compare o acesso à mesma mensagem; examine cabeçalhos TCP com tcpdump -ni lab0 -nn 'tcp port 110 or tcp port 143'.
 
-~~~bash
-sudo doveconf -n
-sudo systemctl restart dovecot
-systemctl is-active dovecot
-sudo ss -lntp | grep -E ':(110|143)\b'
-~~~
+## 4. Testes e homologação
 
-## 6. Teste IMAP4
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-~~~bash
-nc 192.168.50.10 143
-~~~
+- Dovecot ativo e escuta restrita.
+- IMAP e POP3 autenticam e recuperam uma mensagem de teste.
+- Maildir permanece acessível e Postfix entrega localmente.
 
-~~~text
-a1 LOGIN bob SENHA_TEMPORARIA
-a2 SELECT INBOX
-a3 FETCH 1 BODY[]
-a4 LOGOUT
-~~~
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-## 7. Teste POP3
+## 5. Incidente controlado
 
-~~~bash
-nc 192.168.50.10 110
-~~~
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-~~~text
-USER bob
-PASS SENHA_TEMPORARIA
-STAT
-LIST
-RETR 1
-QUIT
-~~~
+## 6. Portfólio e entrega — Classroom 50
 
-## 8. Observe o tráfego
+No seu repositório individual já associado ao Classroom 50, utilize:
 
-No servidor:
-
-~~~bash
-sudo tcpdump -ni lab0 -nn -A   'tcp port 110 or tcp port 143'
-~~~
-
-Repita uma autenticação usando apenas a senha temporária.
-
-Registre o que ficou visível.
-
-## 9. Ferramentas de diagnóstico e validação
-
-~~~bash
-sudo doveconf -n
-systemctl status dovecot --no-pager
-sudo ss -lntp | grep -E ':(110|143)\b'
-sudo journalctl -u dovecot -n 60 --no-pager
-sudo find /home/bob/Maildir -maxdepth 2 -type f
-id bob
-sudo ls -ld /home/bob /home/bob/Maildir
-nc 192.168.50.10 143
-nc 192.168.50.10 110
-~~~
-
-Essas ferramentas permitem separar falha de porta, serviço, autenticação e armazenamento.
-
-## 10. Troubleshooting
-
-O professor introduzirá uma falha relacionada ao acesso à caixa postal.
-
-Possíveis sintomas:
-
-~~~text
-A porta responde, mas o login falha.
-~~~
-
-ou:
-
-~~~text
-O SMTP entrega a mensagem, mas o usuário não a encontra no IMAP.
-~~~
-
-Você receberá o sintoma e o estado esperado, não o roteiro de correção.
-
-## 11. Portfólio
-
-~~~text
+```text
 email/aula-20/
-├── README.md
-└── dovecot-config.txt
-~~~
+└── README.md
+```
 
-Gere:
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua doveconf -n revisado e comparação dos protocolos. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
 
-~~~bash
-sudo doveconf -n > ~/dovecot-config.txt
-~~~
+Na raiz do seu portfólio:
 
-Documente IMAP, POP3, Maildir, captura, ferramentas e troubleshooting.
+```bash
+git status
+git remote -v
+git add email/aula-20/
+git commit -m "Aula 20 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

@@ -36,7 +36,7 @@ Esta pasta contém os roteiros públicos da disciplina **Redes de Computadores I
 | 24/11 | Aula 14 — laboratório integrado e revisão |
 | 26/11 | Aula 15 — Avaliação 1 |
 
-Os números identificam os blocos de conteúdo. Dois tutoriais podem ser utilizados no mesmo encontro. Os eventos são contabilizados como encontros, sem acrescentar conteúdo aos tutoriais. As aulas 1 a 9 já foram utilizadas e testadas. A aula 8 ocorreu em 27/10/2026 e a aula 9 em 29/10/2026; até a aula 9, tudo funcionou conforme relato do professor.
+Os números identificam blocos de conteúdo. Aulas 01 a 16 concluídas; o calendário abaixo continua a partir da Aula 17.
 
 ## Sobre as Aulas 01 a 04
 
@@ -82,4 +82,6 @@ Aqui não são publicados:
 
 ## Rally de dezembro de 2026
 
-[Consulte o cronograma e os roteiros vigentes](../rally/README.md). Os procedimentos do Rally prevalecem sobre os tutoriais históricos em caso de divergência.
+[Calendário e tutoriais a partir da Aula 17](../rally/README.md).
+
+Cada aula prática segue o ciclo pré-diagnóstico, configuração, homologação, incidente e entrega no repositório individual Classroom 50.

@@ -1,122 +1,87 @@
-# Aula 25 — Proxy e filtragem de conteúdo com Squid
+# Aula 25 — Proxy explícito e filtragem de conteúdo com Squid
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 100 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- diferenciar firewall e proxy de aplicação;
-- configurar um proxy explícito;
-- definir ACL por origem e destino;
-- observar requisições permitidas e negadas;
-- interpretar o access.log;
-- validar a configuração antes de recarregar;
-- diagnosticar falhas de proxy ou ACL.
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
-## 1. Arquitetura
+No cliente:
 
-~~~text
-cliente
-  │
-  │ proxy HTTP :3128
-  ▼
-Squid
-  │
-  ▼
-destino Web
-~~~
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-## 2. Instale
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-~~~bash
-sudo apt update
-sudo apt install -y squid
-systemctl status squid --no-pager
-sudo ss -lntp | grep ':3128'
-~~~
+## 2. Instalação e configuração
+Instale squid no servidor, se necessário. A origem simulada é 198.18.0.2:8000; se a rede externa não estiver disponível, utilize somente a origem local indicada em aula. No BIND, adicione A para educacao, noticias e jogos.empresa.test apontando para a origem autorizada; incremente o serial e valide a zona antes de reload.
 
-## 3. Configure
-
-Faça backup e edite `/etc/squid/squid.conf`.
-
-Configuração mínima:
-
-~~~conf
-http_port 3128
-
-acl redes2 src 192.168.50.0/24
-
-http_access allow redes2
+Faça backup de /etc/squid/squid.conf e configure política mínima para a origem simulada:
+```conf
+http_port 192.168.50.10:3128
+acl rede_lab src 192.168.50.0/24
+acl origem_sim dst 198.18.0.2/32
+acl porta_sim port 8000
+acl permitidos dstdomain educacao.empresa.test noticias.empresa.test
+acl CONNECT method CONNECT
+http_access deny CONNECT
+http_access allow rede_lab origem_sim porta_sim permitidos
 http_access deny all
-~~~
+```
+Em origem local, substitua apenas o IP da origem autorizada pelo endereço indicado. Valide sudo squid -k parse e reinicie squid. Não permita relay/proxy aberto nem interceptação TLS.
 
-Valide:
+## 3. Testes e controle
+```bash
+curl --noproxy '' -x http://192.168.50.10:3128 http://educacao.empresa.test:8000/
+curl --noproxy '' -x http://192.168.50.10:3128 http://noticias.empresa.test:8000/
+curl --noproxy '' -x http://192.168.50.10:3128 http://jogos.empresa.test:8000/
+```
+Compare status e logs (sudo tail -n 30 /var/log/squid/access.log). Com ext0 disponível, crie uma tabela exclusiva inet rally_proxy e chain forward com prioridade -10, política accept; adicione regra iifname lab0 oifname ext0 ip daddr 198.18.0.2 tcp dport 8000 counter drop para bloquear o acesso direto, mantendo o proxy. Valide os dois caminhos. Não remova a proteção r2_guard. Na alternativa local, siga apenas os requisitos de ACL, sem encaminhamento.
 
-~~~bash
-sudo squid -k parse
-sudo systemctl restart squid
-~~~
+## 4. Testes e homologação
 
-## 4. Teste
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-~~~bash
-curl -v -x http://192.168.50.10:3128 http://example.com/
-~~~
+- Squid escuta apenas lab0 e parse válido.
+- Dois domínios autorizados e um negado conforme política.
+- Logs confirmam respostas. Se ext0 disponível, acesso direto bloqueado e mediado permitido.
 
-No servidor:
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-~~~bash
-sudo tail -n 20 /var/log/squid/access.log
-~~~
+## 5. Incidente controlado
 
-## 5. ACL por destino
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-Antes de `allow redes2`:
+## 6. Portfólio e entrega — Classroom 50
 
-~~~conf
-acl bloqueados dstdomain .example.com
-http_access deny bloqueados
-~~~
+No seu repositório individual já associado ao Classroom 50, utilize:
 
-Valide e recarregue.
-
-## 6. HTTPS via proxy explícito
-
-~~~bash
-curl -v -x http://192.168.50.10:3128 https://example.com/
-~~~
-
-Observe CONNECT no log.
-
-Não faremos interceptação TLS.
-
-## 7. Firewall x proxy
-
-Compare atuação por IP/porta, participação na aplicação, ACL por domínio e logs.
-
-## 8. Ferramentas de diagnóstico e validação
-
-~~~bash
-sudo squid -k parse
-systemctl is-active squid
-sudo ss -lntp | grep ':3128'
-curl -v -x http://192.168.50.10:3128 URL
-sudo tail -n 50 /var/log/squid/access.log
-sudo journalctl -u squid -n 50 --no-pager
-sudo nft list ruleset
-~~~
-
-## 9. Troubleshooting
-
-O professor introduzirá uma inconsistência em ACL, ordem, porta ou origem.
-
-O aluno recebe somente o comportamento esperado.
-
-## 10. Portfólio
-
-~~~text
+```text
 proxy/aula-25/
-├── README.md
-└── squid.conf
-~~~
+└── README.md
+```
+
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua configuração sanitizada e comparação firewall/proxy. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+
+Na raiz do seu portfólio:
+
+```bash
+git status
+git remote -v
+git add proxy/aula-25/
+git commit -m "Aula 25 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

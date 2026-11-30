@@ -1,273 +1,76 @@
-# Aula 22 — Firewall com nftables
+# Aula 22 — Firewall local com iptables e nftables
 
-> **Atenção — Rally 2026:** este é o roteiro histórico. No laboratório persistente, siga [o roteiro vigente](../../rally/04-tls-firewall.md). Não execute `flush ruleset`, não altere `host0`, nem aplique regras globais que possam cortar o gerenciamento.
+**Tempo de referência:** 75 minutos · Redes de Computadores II · IFAC
 
-## Objetivo
+## 1. Pré-diagnóstico da rede
 
-Aplicar uma política:
-
-```text
-bloquear por padrão
-permitir explicitamente o necessário
-```
-
-Servidor:
-
-```text
-SSH   TCP/22
-HTTP  TCP/80
-HTTPS TCP/443
-```
-
----
-
-# Bloco 0
-
-Servidor:
+No servidor e no cliente, execute e registre:
 
 ```bash
-sudo apt update
-sudo apt install -y nftables nginx openssh-server curl python3
-sudo systemctl start nginx ssh
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
 ```
 
-Cliente:
+No cliente:
 
 ```bash
-sudo apt update
-sudo apt install -y curl netcat-openbsd openssh-client git gh
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
 ```
 
-Antes do firewall:
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
+## 2. Instalação e configuração
+No servidor, instale nftables e iptables se faltarem. Compare iptables --version e sudo nft list ruleset. INPUT = destino local, OUTPUT = origem local, FORWARD = tráfego roteado. Não execute flush ruleset, não mude política global nem habilite persistência de regra experimental. O gerenciamento host0 deve permanecer intacto.
+
+Crie uma tabela exclusiva após confirmar HTTP funcional:
 ```bash
-ss -lntp
+sudo nft add table inet rally_local
+sudo nft 'add chain inet rally_local input { type filter hook input priority -10; policy accept; }'
+sudo nft add rule inet rally_local input iifname lab0 ip saddr 192.168.50.0/24 tcp dport 80 counter drop
+sudo nft list table inet rally_local
 ```
 
-Teste:
+## 3. Teste da política
+Cliente: curl --max-time 5 http://192.168.50.10/; compare com nc -vz -w 3 192.168.50.10 22 e dig @192.168.50.10 empresa.test SOA. No servidor, compare ss -lntp e contadores. Depois encerre o experimento removendo **somente a tabela que você criou**: sudo nft delete table inet rally_local. Confirme retorno do HTTP. Essa é uma prática de configuração conhecida, não o incidente da etapa 5.
 
-```bash
-ping -c 3 192.168.50.10
-nc -vz 192.168.50.10 22
-curl http://192.168.50.10/
-```
+## 4. Testes e homologação
 
----
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-# Parte 1 — Backup
+- HTTP ativo antes e depois do teste, bloqueado durante a política de laboratório.
+- DNS e SSH preservados.
+- Contadores associados ao teste e tabela experimental removida.
 
-Servidor:
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-```bash
-sudo cp /etc/nftables.conf /etc/nftables.conf.original
-```
+## 5. Incidente controlado
 
----
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-# Parte 2 — Crie o ruleset
+## 6. Portfólio e entrega — Classroom 50
 
-```bash
-sudo nano /etc/nftables.conf
-```
-
-Use:
-
-```nft
-#!/usr/sbin/nft -f
-
-flush ruleset
-
-table inet filter {
-    chain input {
-        type filter hook input priority 0; policy drop;
-
-        iifname "lo" accept
-        ct state established,related accept
-
-        ip protocol icmp counter accept
-
-        ip saddr 192.168.50.0/24 tcp dport 22 counter accept
-        ip saddr 192.168.50.0/24 tcp dport { 80, 443 } counter accept
-    }
-
-    chain forward {
-        type filter hook forward priority 0; policy drop;
-    }
-
-    chain output {
-        type filter hook output priority 0; policy accept;
-    }
-}
-```
-
----
-
-# Parte 3 — Interprete
-
-Complete:
-
-```text
-input:
-____________________________________________________________
-
-output:
-____________________________________________________________
-
-forward:
-____________________________________________________________
-
-policy drop:
-____________________________________________________________
-```
-
----
-
-# Parte 4 — Valide antes de aplicar
-
-```bash
-sudo nft -c -f /etc/nftables.conf
-```
-
-Se houver erro, **não aplique**.
-
-Depois:
-
-```bash
-sudo nft -f /etc/nftables.conf
-```
-
----
-
-# Parte 5 — Veja as regras
-
-```bash
-sudo nft list ruleset
-```
-
----
-
-# Parte 6 — Teste o permitido
-
-Cliente:
-
-```bash
-ping -c 3 192.168.50.10
-```
-
-```bash
-nc -vz 192.168.50.10 22
-```
-
-```bash
-curl http://192.168.50.10/
-```
-
----
-
-# Parte 7 — Serviço em porta não permitida
-
-Servidor:
-
-```bash
-python3 -m http.server 8080 --bind 192.168.50.10
-```
-
-Em outro terminal:
-
-```bash
-ss -lntp | grep ':8080'
-```
-
-Cliente:
-
-```bash
-nc -vz -w 3 192.168.50.10 8080
-```
-
-Responda:
-
-### O serviço está em LISTEN?
-
-```text
-☐ Sim
-☐ Não
-```
-
-### O cliente consegue acessar?
-
-```text
-☐ Sim
-☐ Não
-```
-
-### Que nova camada explica a diferença?
-
-____________________________________________________________________
-
----
-
-# Parte 8 — Counters
-
-Servidor:
-
-```bash
-sudo nft list ruleset
-```
-
-Repita alguns testes e execute novamente.
-
-O que mudou?
-
-____________________________________________________________________
-
----
-
-# Parte 9 — Persistência
-
-```bash
-sudo systemctl enable nftables
-```
-
----
-
-# Parte 10 — Portfólio
+No seu repositório individual já associado ao Classroom 50, utilize:
 
 ```text
 firewall/aula-22/
-├── README.md
-└── nftables.conf
+└── README.md
 ```
 
-README:
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**.  Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
 
-```markdown
-# Aula 22 — nftables
+Na raiz do seu portfólio:
 
-## Política
-- input:
-- output:
-- forward:
-
-## Regras permitidas
-
-## Testes
-- ICMP:
-- SSH:
-- HTTP:
-- TCP/8080:
-
-## Evidência
-Explique por que LISTEN não garante acessibilidade.
-
-## Counters
+```bash
+git status
+git remote -v
+git add firewall/aula-22/
+git commit -m "Aula 22 - configuracao, homologacao e diagnostico"
+git push
+git status
 ```
 
-Copie `/etc/nftables.conf`.
-
-Versione e encerre a autenticação.
-
----
-
-# Próxima aula
-
-Política de firewall e troubleshooting.
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

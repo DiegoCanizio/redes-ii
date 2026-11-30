@@ -1,272 +1,79 @@
-# Aula 24 — Proxy e filtragem com Squid
+# Aula 24 — Firewall de borda, encaminhamento e NAT
 
-> **Atenção — Rally 2026:** este é o roteiro histórico. No laboratório persistente, siga [o roteiro vigente](../../rally/05-borda-proxy.md). Não execute `flush ruleset`, não altere `host0`, nem aplique regras globais que possam cortar o gerenciamento.
+**Tempo de referência:** 80 minutos · Redes de Computadores II · IFAC
 
-## Objetivo
+## 1. Pré-diagnóstico da rede
 
-Usar um proxy explícito:
+No servidor e no cliente, execute e registre:
+
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
+
+No cliente:
+
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
+
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
+
+## 2. Instalação e configuração
+Trabalhe apenas se a rede externa simulada estiver disponível. Não crie namespaces, não mude host0 ou rota padrão. Confira ext0, rota específica no cliente e presença da proteção de encaminhamento. Se ext0 não existir, registre a atividade prática como não aplicável e acompanhe a demonstração.
+
+Topologia: cliente → lab0 do servidor 192.168.50.10 → ext0 198.18.0.1 → origem simulada 198.18.0.2:8000. No servidor, confira ip -br addr, sudo nft list table inet r2_guard e curl --max-time 5 http://198.18.0.2:8000/. Cliente: ip route get 198.18.0.2.
+
+Somente após liberação e confirmação da proteção, no servidor:
+```bash
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo nft add table ip rally_nat
+sudo nft 'add chain ip rally_nat postrouting { type nat hook postrouting priority srcnat; policy accept; }'
+sudo nft add rule ip rally_nat postrouting oifname ext0 ip saddr 192.168.50.0/24 ip daddr 198.18.0.0/24 counter masquerade
+```
+Não remova r2_guard. Não encaminhe tráfego para host0 ou redes externas reais.
+
+## 3. Teste
+Cliente: curl --max-time 5 http://198.18.0.2:8000/. Em dois terminais no servidor, capture cabeçalhos com tcpdump -ni lab0 -nn 'host 198.18.0.2' e tcpdump -ni ext0 -nn 'host 198.18.0.2'. Observe o IP de origem antes/depois do NAT. Preserve a configuração homologada para a Aula 25.
+
+## 4. Testes e homologação
+
+Registre, para cada teste, o comando, resultado esperado e observado:
+
+- Rede externa isolada e rota específica.
+- Origem simulada acessível via NAT, com contadores e captura nas duas interfaces.
+- Serviços internos e gerenciamento preservados. Se cenário indisponível, registre a demonstração como tal.
+
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
+
+## 5. Incidente controlado
+
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
+
+## 6. Portfólio e entrega — Classroom 50
+
+No seu repositório individual já associado ao Classroom 50, utilize:
 
 ```text
-cliente → Squid :3128 → destino
+firewall/aula-24/
+└── README.md
 ```
 
-e aplicar política de acesso.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**.  Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
 
----
-
-# Bloco 0
-
-Servidor:
+Na raiz do seu portfólio:
 
 ```bash
-sudo apt update
-sudo apt install -y squid nginx curl
+git status
+git remote -v
+git add firewall/aula-24/
+git commit -m "Aula 24 - configuracao, homologacao e diagnostico"
+git push
+git status
 ```
 
-Cliente:
-
-```bash
-sudo apt update
-sudo apt install -y curl git gh
-```
-
-Prepare seu portfólio.
-
----
-
-# Parte 1 — Backup
-
-Servidor:
-
-```bash
-sudo cp /etc/squid/squid.conf /etc/squid/squid.conf.original
-```
-
----
-
-# Parte 2 — ACL da rede
-
-Edite:
-
-```bash
-sudo nano /etc/squid/squid.conf
-```
-
-Antes das regras finais de negação, configure:
-
-```conf
-acl redes2 src 192.168.50.0/24
-
-http_access allow localhost
-http_access allow redes2
-http_access deny all
-```
-
----
-
-# Parte 3 — Valide
-
-```bash
-sudo squid -k parse
-```
-
-Se não houver erro:
-
-```bash
-sudo systemctl restart squid
-```
-
-Verifique:
-
-```bash
-ss -lntp | grep ':3128'
-```
-
----
-
-# Parte 4 — Use o proxy
-
-Cliente:
-
-```bash
-curl -x http://192.168.50.10:3128 \
-  http://example.com/
-```
-
-Se o professor indicar um destino local, utilize o endereço fornecido.
-
----
-
-# Parte 5 — Observe o log
-
-Servidor:
-
-```bash
-sudo tail -f /var/log/squid/access.log
-```
-
-Repita uma requisição.
-
-Registre:
-
-```text
-cliente:
-____________________________________________________________
-
-destino:
-____________________________________________________________
-
-resultado:
-____________________________________________________________
-```
-
----
-
-# Parte 6 — Bloqueie um domínio
-
-Antes do `allow redes2`, adicione:
-
-```conf
-acl bloqueados dstdomain .example.com
-http_access deny bloqueados
-```
-
-Valide:
-
-```bash
-sudo squid -k parse
-```
-
-Recarregue:
-
-```bash
-sudo systemctl reload squid
-```
-
-Cliente:
-
-```bash
-curl -v -x http://192.168.50.10:3128 \
-  http://example.com/
-```
-
----
-
-# Parte 7 — Analise a negação
-
-Pergunta:
-
-### Houve timeout de rede?
-
-```text
-☐ Sim
-☐ Não
-```
-
-### O Squid respondeu?
-
-```text
-☐ Sim
-☐ Não
-```
-
-Veja:
-
-```bash
-sudo tail -n 20 /var/log/squid/access.log
-```
-
----
-
-# Parte 8 — HTTPS
-
-Cliente:
-
-```bash
-curl -v -x http://192.168.50.10:3128 \
-  https://example.com/
-```
-
-Procure no log algo relacionado a:
-
-```text
-CONNECT
-```
-
-Responda:
-
-### O Squid está recebendo o conteúdo HTTP interno da sessão TLS em texto claro?
-
-```text
-☐ Sim
-☐ Não
-```
-
----
-
-# Parte 9 — Limites
-
-Explique:
-
-```text
-HTTP:
-____________________________________________________________
-
-HTTPS:
-____________________________________________________________
-
-Por que não faremos interceptação TLS:
-____________________________________________________________
-```
-
----
-
-# Parte 10 — nftables × Squid
-
-Complete:
-
-| Aspecto | nftables | Squid |
-|---|---|---|
-| Atua como proxy da aplicação? | | |
-| Pode responder “Access Denied”? | | |
-| Regras por porta/IP | | |
-| ACL de destino Web | | |
-
----
-
-# Parte 11 — Portfólio
-
-```text
-proxy/aula-24/
-├── README.md
-└── squid-aula24.conf
-```
-
-README:
-
-```markdown
-# Aula 24 — Squid
-
-## Proxy explícito
-
-## ACL de origem
-
-## Requisição permitida
-
-## Requisição bloqueada
-
-## Logs
-
-## HTTPS/CONNECT
-Explique o limite de inspeção.
-
-## Comparação com nftables
-```
-
-Versione e encerre a autenticação.
-
----
-
-# Próxima aula
-
-Avaliação Prática 2 — Troubleshooting.
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

@@ -1,269 +1,74 @@
-# Aula 23 — Troubleshooting de firewall
+# Aula 23 — Troubleshooting de firewall e política local
 
-> **Atenção — Rally 2026:** este é o roteiro histórico. No laboratório persistente, siga [o roteiro vigente](../../rally/05-borda-proxy.md). Não execute `flush ruleset`, não altere `host0`, nem aplique regras globais que possam cortar o gerenciamento.
+**Tempo de referência:** 70 minutos · Redes de Computadores II · IFAC
 
-## Objetivo
+## 1. Pré-diagnóstico da rede
 
-Distinguir:
-
-```text
-serviço parado
-```
-
-de:
-
-```text
-serviço ativo + firewall bloqueando
-```
-
----
-
-# Bloco 0
-
-Servidor:
+No servidor e no cliente, execute e registre:
 
 ```bash
-sudo apt update
-sudo apt install -y nftables nginx openssh-server python3 tcpdump
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
 ```
 
-Cliente:
+No cliente:
 
 ```bash
-sudo apt update
-sudo apt install -y curl netcat-openbsd tcpdump git gh
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
 ```
 
-Recupere o `nftables.conf` da Aula 22:
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
+## 2. Instalação e configuração
+Reutilize nftables, tcpdump, curl e netcat. No servidor, prepare uma pasta fictícia para uma aplicação de teste, sem dados pessoais:
 ```bash
-sudo nft -c -f /etc/nftables.conf
-sudo nft -f /etc/nftables.conf
+mkdir -p ~/rally-web23
+printf 'Servico de teste\n' > ~/rally-web23/index.html
+python3 -m http.server 8080 --bind 192.168.50.10 --directory ~/rally-web23
 ```
+Mantenha a aplicação em execução durante a prática. Em outro terminal, confira sudo ss -lntp e sudo nft list ruleset. Não modifique host0, política global ou tabelas de terceiros.
 
----
+## 3. Teste
+Cliente: nc -vz -w 3 192.168.50.10 8080; curl --max-time 5 http://192.168.50.10:8080/. Servidor: sudo tcpdump -ni lab0 -nn 'tcp port 8080'. Relacione listener, conectividade, resposta da aplicação e tráfego. Identifique contadores e handles com nft -a list ruleset. Só altere regras sob requisito explícito e com evidência.
 
-# Parte 1 — Aplicação de teste
+## 4. Testes e homologação
 
-Servidor:
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-```bash
-python3 -m http.server 8080 --bind 192.168.50.10
-```
+- Porta 8080 em LISTEN e aplicação acessível pelo cliente.
+- HTTP/DNS/SSH anteriores preservados.
+- Evidência de conexão TCP e resposta HTTP.
 
-Em outro terminal:
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-```bash
-ss -lntp | grep ':8080'
-```
+## 5. Incidente controlado
 
-Cliente:
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-```bash
-curl --max-time 3 http://192.168.50.10:8080/
-```
+## 6. Portfólio e entrega — Classroom 50
 
----
-
-# Parte 2 — Libere temporariamente 8080
-
-Servidor:
-
-```bash
-sudo nft add rule inet filter input \
-  ip saddr 192.168.50.0/24 tcp dport 8080 counter accept
-```
-
-Teste novamente.
-
----
-
-# Parte 3 — Incidente A
-
-Pare o servidor Python.
-
-Cliente:
-
-```bash
-nc -vz -w 3 192.168.50.10 8080
-```
-
-Servidor:
-
-```bash
-ss -lntp | grep ':8080'
-```
-
-Capture:
-
-```bash
-sudo tcpdump -i <INTERFACE-REDES2> -nn 'tcp port 8080'
-```
-
-Registre:
-
-```text
-Sintoma:
-____________________________________________________________
-
-Evidência:
-____________________________________________________________
-
-Causa:
-____________________________________________________________
-```
-
----
-
-# Parte 4 — Incidente B
-
-Inicie novamente:
-
-```bash
-python3 -m http.server 8080 --bind 192.168.50.10
-```
-
-Em outro terminal, recarregue o ruleset original:
-
-```bash
-sudo nft -f /etc/nftables.conf
-```
-
-Cliente:
-
-```bash
-nc -vz -w 3 192.168.50.10 8080
-```
-
-Servidor:
-
-```bash
-ss -lntp | grep ':8080'
-sudo nft list ruleset
-```
-
-Registre:
-
-```text
-Sintoma:
-____________________________________________________________
-
-Evidência:
-____________________________________________________________
-
-Causa:
-____________________________________________________________
-```
-
----
-
-# Parte 5 — Compare
-
-| Evidência | Serviço parado | Firewall bloqueando |
-|---|---|---|
-| `ss` mostra LISTEN? | | |
-| pacote chega ao host? | | |
-| regra permite 8080? | | |
-| cliente acessa? | | |
-
----
-
-# Parte 6 — Implemente o requisito
-
-Requisito:
-
-> TCP/8080 deve ser acessível somente a partir de `192.168.50.0/24`.
-
-Adicione ao arquivo:
-
-```nft
-ip saddr 192.168.50.0/24 tcp dport 8080 counter accept
-```
-
-Valide:
-
-```bash
-sudo nft -c -f /etc/nftables.conf
-```
-
-Aplique:
-
-```bash
-sudo nft -f /etc/nftables.conf
-```
-
-Teste.
-
----
-
-# Parte 7 — Veja counters e handles
-
-```bash
-sudo nft -a list chain inet filter input
-```
-
-Observe:
-
-```text
-counter
-handle
-```
-
----
-
-# Parte 8 — Diagnóstico final
-
-O professor fornecerá apenas o sintoma.
-
-Use:
-
-```text
-Sintoma
-→ Hipótese
-→ Teste
-→ Evidência
-→ Causa
-→ Correção
-→ Validação
-```
-
-Não altere regras sem evidência.
-
----
-
-# Parte 9 — Portfólio
+No seu repositório individual já associado ao Classroom 50, utilize:
 
 ```text
 firewall/aula-23/
-├── README.md
-└── nftables-final.conf
+└── README.md
 ```
 
-README:
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**.  Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
 
-```markdown
-# Aula 23 — Troubleshooting de firewall
+Na raiz do seu portfólio:
 
-## Incidente A — serviço parado
-### Evidências
-### Causa
-### Validação
-
-## Incidente B — firewall
-### Evidências
-### Causa
-### Validação
-
-## Comparação
-
-## Política final
-Justifique a regra TCP/8080.
+```bash
+git status
+git remote -v
+git add firewall/aula-23/
+git commit -m "Aula 23 - configuracao, homologacao e diagnostico"
+git push
+git status
 ```
 
-Versione e encerre a autenticação.
-
----
-
-# Próxima aula
-
-Proxy e filtragem de conteúdo com Squid.
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

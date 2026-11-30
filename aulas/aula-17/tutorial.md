@@ -1,171 +1,97 @@
 # Aula 17 — FTP: modos ativo/passivo, canais de dados e troubleshooting
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 100 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- explicar por que FTP utiliza mais de uma conexão;
-- diferenciar canal de controle e canal de dados;
-- diferenciar modo ativo e modo passivo;
-- observar a faixa de portas passivas;
-- utilizar tcpdump para acompanhar uma transferência;
-- relacionar falhas de upload/download a serviço, permissões ou canal de dados;
-- diagnosticar um incidente FTP sem roteiro de correção.
-
-Esta aula utiliza o servidor FTP construído na Aula 16.
-
-## 1. Revise o estado inicial
-
-Servidor:
-
-~~~bash
-systemctl is-active vsftpd
-sudo ss -lntp | grep ':21'
-~~~
-
-Cliente:
-
-~~~bash
-lftp -u ftpuser ftp://192.168.50.10
-~~~
-
-Faça uma listagem e encerre.
-
-## 2. Controle x dados
-
-~~~text
-TCP/21
-  │
-  └── canal de controle
-
-outra conexão
-  │
-  └── canal de dados
-~~~
-
-A porta 21 estar acessível não garante que uma transferência de dados funcione.
-
-## 3. Modo passivo
-
-A configuração preparada na Aula 16 utiliza:
-
-~~~conf
-pasv_enable=YES
-pasv_address=192.168.50.10
-pasv_min_port=40000
-pasv_max_port=40010
-~~~
-
-Essas diretivas tornam o canal de dados passivo previsível no laboratório.
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
 No cliente:
 
-~~~bash
-lftp -u ftpuser ftp://192.168.50.10
-~~~
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-Dentro da sessão:
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-~~~text
+## 2. Instalação e configuração
+
+Reutilize o vsftpd da Aula 16. Não recrie a raiz FTP nem o usuário. Confira ferramentas: no servidor, vsftpd e tcpdump; no cliente, lftp e netcat-openbsd. Instale apenas o que faltar (sudo apt install). Se o cliente não tiver acesso ao APT, solicite auxílio.
+
+Servidor:
+```bash
+systemctl is-active vsftpd
+sudo ss -lntp | grep ':21'
+sudo grep -E '^(listen_address|local_root|pasv_enable|pasv_address|pasv_min_port|pasv_max_port)=' /etc/vsftpd.conf
+ls -ld /srv/ftp/ftpuser /srv/ftp/ftpuser/arquivos
+```
+A raiz permanece sob controle de root; arquivos é a área de trabalho de ftpuser. A faixa passiva da Aula 16 é 40000–40010. Valide a configuração anterior; se houver divergência, recupere apenas o requisito necessário da Aula 16.
+
+## 3. Prática: controle e dados
+
+Cliente: crie arquivo fictício com printf 'Teste FTP\n' > aula17.txt. Abra lftp -u ftpuser ftp://192.168.50.10 e informe a senha temporária quando solicitado.
+
+```text
+cd arquivos
 set ftp:passive-mode true
-debug 3
 ls
 get servidor.txt
-~~~
-
-## 4. Capture controle e dados
-
-No servidor:
-
-~~~bash
-sudo tcpdump -ni lab0 -nn \
-  'tcp port 21 or portrange 40000-40010'
-~~~
-
-No cliente, faça listagem, download e upload.
-
-Identifique a conexão de controle e a conexão de dados.
-
-## 5. Observe o canal de controle
-
-~~~bash
-sudo tcpdump -ni lab0 -nn -A 'tcp port 21'
-~~~
-
-Autentique utilizando somente a senha temporária.
-
-Registre se usuário e senha aparecem em texto claro.
-
-## 6. Modo ativo
-
-No lftp:
-
-~~~text
+put aula17.txt
 set ftp:passive-mode false
-debug 3
 ls
-~~~
-
-Depois retorne:
-
-~~~text
+get servidor.txt -o ativo-servidor.txt
 set ftp:passive-mode true
 bye
-~~~
+```
 
-Compare quem inicia a conexão de dados.
+Em outro terminal no servidor, sudo tcpdump -ni lab0 -nn 'tcp port 21 or portrange 40000-40010'. Para modo ativo, capture TCP entre cliente e servidor em lab0, sem payload. Identifique quem inicia o canal de dados em cada modo e explique por que TCP/21 sozinho não comprova transferência. Não grave credenciais. Se houver tempo, compare com SFTP/SCP sobre SSH (porta 22) utilizando apenas a conta de laboratório autorizada; não altere SSH nem a estrutura FTP.
 
-## 7. Permissões e escrita
+Ferramentas: ss, systemctl, journalctl -u vsftpd, lftp, namei -l, id, tcpdump e log de transferências.
 
-No servidor:
+## 4. Testes e homologação
 
-~~~bash
-id ftpuser
-ls -ld /srv/ftp/ftpuser /srv/ftp/ftpuser/arquivos
-sudo -u ftpuser mkdir -p /srv/ftp/ftpuser/arquivos
-ls -ld /srv/ftp/ftpuser/arquivos
-~~~
+Registre, para cada teste, o comando, resultado esperado e observado:
 
-No cliente, teste upload para esse diretório.
+- TCP/21 escuta somente em lab0.
+- Login, listagem, download e upload funcionam no modo passivo.
+- Teste em modo ativo e identificação dos canais de dados (registre restrições do ambiente, se houver).
+- Evidência de transferência no servidor e retorno ao modo passivo.
 
-Uma operação FTP depende de configuração do serviço, autenticação, permissões e canal de dados.
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-## 8. Ferramentas de diagnóstico e validação
+## 5. Incidente controlado
 
-~~~bash
-systemctl status vsftpd --no-pager
-sudo ss -lntp | grep ':21'
-lftp -d -u ftpuser ftp://192.168.50.10
-id ftpuser
-namei -l /srv/ftp/ftpuser/arquivos
-sudo tail -n 30 /var/log/vsftpd.log
-sudo journalctl -u vsftpd -n 50 --no-pager
-sudo tcpdump -ni lab0 -nn 'tcp port 21 or portrange 40000-40010'
-~~~
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-## 9. Troubleshooting
+## 6. Portfólio e entrega — Classroom 50
 
-Possíveis sintomas:
+No seu repositório individual já associado ao Classroom 50, utilize:
 
-~~~text
-login funciona, mas listagem trava
-download funciona, mas upload falha
-TCP/21 responde, mas a transferência não conclui
-~~~
-
-O professor não informará a causa.
-
-Use o método da disciplina.
-
-## 10. Portfólio
-
-Organize:
-
-~~~text
+```text
 transferencia/aula-17/
 └── README.md
-~~~
+```
 
-Registre canal de controle, canal de dados, modo ativo/passivo, captura, evidências e troubleshooting.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua tabela ativo/passivo e evidência de controle e dados sem payload. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+
+Na raiz do seu portfólio:
+
+```bash
+git status
+git remote -v
+git add transferencia/aula-17/
+git commit -m "Aula 17 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

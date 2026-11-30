@@ -1,131 +1,74 @@
 # Aula 26 — Análise de pacotes com tcpdump
 
-**Bloco de referência:** 100 minutos
+**Tempo de referência:** 120 minutos · Redes de Computadores II · IFAC
 
-## Objetivos
+## 1. Pré-diagnóstico da rede
 
-Ao final desta aula, você deverá conseguir:
+No servidor e no cliente, execute e registre:
 
-- escolher a interface de captura;
-- criar filtros simples;
-- observar TCP e UDP;
-- relacionar pacotes aos serviços estudados;
-- identificar em qual etapa uma comunicação deixa de progredir;
-- salvar capturas;
-- utilizar tcpdump como ferramenta de troubleshooting.
-
-## 1. Interface
-
-~~~bash
-ip -br link
-sudo tcpdump -ni lab0
-~~~
-
-## 2. DNS
-
-~~~bash
-sudo tcpdump -ni lab0 -nn 'port 53'
-~~~
-
-No cliente:
-
-~~~bash
-dig @192.168.50.10 empresa.test
-~~~
-
-## 3. HTTP
-
-~~~bash
-sudo tcpdump -ni lab0 -nn 'tcp port 80'
-~~~
-
-No cliente:
-
-~~~bash
-curl http://www.empresa.test/
-~~~
-
-## 4. SMTP
-
-~~~bash
-sudo tcpdump -ni lab0 -nn -A 'tcp port 25'
-~~~
-
-Faça uma sessão curta.
-
-## 5. FTP
-
-~~~bash
-sudo tcpdump -ni lab0 -nn   'tcp port 21 or portrange 40000-40010'
-~~~
-
-Observe mais de uma conexão.
-
-## 6. IMAP/POP3 e TLS
-
-~~~bash
-sudo tcpdump -ni lab0 -nn -A   'tcp port 110 or tcp port 143'
-~~~
-
-Compare com:
-
-~~~bash
-sudo tcpdump -ni lab0 -nn   'tcp port 993 or tcp port 995'
-~~~
-
-## 7. Flags TCP
-
-~~~bash
-sudo tcpdump -ni lab0 -nn -vv 'tcp port 80'
-~~~
-
-Associe SYN, SYN/ACK, ACK, FIN e RST ao comportamento observado.
-
-## 8. Salve uma captura
-
-~~~bash
-sudo tcpdump -ni lab0 -nn -c 100 -w ~/aula26-lab0.pcap
-tcpdump -nn -r ~/aula26-lab0.pcap
-~~~
-
-## 9. Ferramentas de diagnóstico e validação
-
-Combine tcpdump com:
-
-~~~bash
+```bash
+hostname
 ip -br addr
 ip route
-ip neigh
-ss -lntup
-systemctl
-journalctl
-dig
-curl
-nc
-openssl s_client
-nft
-~~~
+ip -4 addr show dev lab0
+```
 
-O tcpdump responde principalmente:
+No cliente:
 
-~~~text
-o pacote saiu?
-o pacote chegou?
-houve resposta?
-qual protocolo/porta foi utilizado?
-em que ponto a conversa parou?
-~~~
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-## 10. Troubleshooting
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-O professor apresentará um cenário em que uma aplicação não funciona.
+## 2. Instalação e preparação
+Confirme tcpdump no servidor e cliente; instale se necessário. Verifique DNS, HTTP, SMTP e os serviços da aula anterior antes de capturar. Capture exclusivamente lab0 e ext0, quando disponível, com tráfego fictício; nunca host0, credenciais ou conteúdo de outros alunos.
 
-O aluno deverá usar tcpdump em conjunto com outras ferramentas para provar onde está a interrupção.
+## 3. Prática
+Em terminal do servidor, execute uma captura por vez e gere o tráfego no cliente:
+```bash
+sudo tcpdump -ni lab0 -nn -c 20 'udp port 53 or tcp port 53'
+sudo tcpdump -ni lab0 -nn -c 20 'tcp port 80'
+sudo tcpdump -ni lab0 -nn -c 20 'tcp port 25 or tcp port 993'
+```
+Use dig, curl e openssl s_client para gerar tráfego controlado. Identifique SYN, SYN/ACK, ACK, FIN e RST quando observáveis. Com ext0, compare duas capturas filtradas por host 198.18.0.2; observe NAT e o proxy. Para guardar evidência, prefira transcrição de cabeçalhos; se precisar de pcap, capture apenas tráfego fictício sem credenciais e confira conteúdo antes de enviar.
 
-## 11. Portfólio
+## 4. Testes e homologação
 
-~~~text
+Registre, para cada teste, o comando, resultado esperado e observado:
+
+- Captura DNS, TCP/HTTP e e-mail/TLS associada a testes.
+- Evidência de interface, filtro e horário.
+- Comparação lab0/ext0 se disponível.
+
+Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
+
+## 5. Incidente controlado
+
+Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
+
+## 6. Portfólio e entrega — Classroom 50
+
+No seu repositório individual já associado ao Classroom 50, utilize:
+
+```text
 pacotes/aula-26/
-├── README.md
-└── aula26-lab0.pcap
-~~~
+└── README.md
+```
+
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**.  Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+
+Na raiz do seu portfólio:
+
+```bash
+git status
+git remote -v
+git add pacotes/aula-26/
+git commit -m "Aula 26 - configuracao, homologacao e diagnostico"
+git push
+git status
+```
+
+Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.

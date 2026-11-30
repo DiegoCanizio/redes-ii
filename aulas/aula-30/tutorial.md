@@ -1,45 +1,33 @@
-# Aula 30 — Avaliação 2
+# Aula 30 — Avaliação 2 prática individual
 
-## Objetivo
+**Tempo de referência:** 150 minutos.
 
-A Avaliação 2 verificará as competências construídas ao longo do segundo bloco da disciplina.
+## 1. Pré-diagnóstico da rede
 
-O ambiente, a composição da nota, os critérios e as regras específicas serão fornecidos pelo professor separadamente.
+No servidor e no cliente, execute e registre:
 
-## Conteúdos e competências possíveis
+```bash
+hostname
+ip -br addr
+ip route
+ip -4 addr show dev lab0
+```
 
-A avaliação poderá envolver:
+No cliente:
 
-- FTP e transferência de arquivos;
-- SMTP e Postfix;
-- DNS aplicado ao correio eletrônico;
-- POP3 e IMAP4 com Dovecot;
-- integração do sistema de e-mail;
-- TLS aplicado ao correio;
-- firewall com nftables;
-- proxy e filtragem de conteúdo;
-- análise de pacotes com tcpdump;
-- integração entre serviços;
-- diagnóstico e validação técnica.
+```bash
+ping -c 2 192.168.50.10
+resolvectl status lab0
+dig @192.168.50.10 empresa.test SOA
+```
 
-## Método de diagnóstico
+Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-Quando houver incidentes:
+## 2. Preparação e homologação
+Verifique os serviços requisitados no enunciado disponibilizado em aula. Utilize o ambiente persistente e o seu portfólio, conforme regras de consulta comunicadas na avaliação. Não recrie o ambiente nem modifique host0. Documente o baseline e aguarde a homologação.
 
-~~~text
-Sintoma
-→ Hipótese
-→ Teste
-→ Evidência
-→ Causa
-→ Correção
-→ Validação
-~~~
+## 3. Situações de diagnóstico
+Após a homologação, receba uma situação por vez. Registre o sintoma, formule hipótese, selecione testes e guarde evidências antes de corrigir. Identifique a causa, faça a alteração mínima e valide a recuperação. Não interfira em outros ambientes. Não serão fornecidos comandos de correção nem a causa.
 
-## Importante
-
-A avaliação não será um novo tutorial.
-
-O aluno deverá interpretar o ambiente, selecionar ferramentas adequadas, produzir evidências, corrigir as causas identificadas e validar o estado final solicitado.
-
-As orientações específicas serão mantidas separadas deste tutorial para que o material não dependa de data, duração ou formato de aplicação.
+## 4. Entrega
+Registre em av2/aula-30/README.md o baseline e, separadamente, sintoma, hipótese, testes e evidências, causa, correção e validação de cada situação. Siga as instruções específicas da avaliação. No repositório individual Classroom 50: git status, git add av2/aula-30/, git commit -m "Aula 30 - AV2", git push; confirme o envio. Não inclua credenciais ou capturas sensíveis.
