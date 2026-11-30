@@ -82,6 +82,6 @@ Cada estudante utiliza um servidor persistente srv-r2-sNN e cliente cli-r2-sNN. 
 
 Use seu repositório individual já vinculado à turma, não este repositório público. Pré-diagnóstico → instalação e configuração → testes → homologação → incidente após liberação → relatório → commit e push. Inclua evidências, causa, correção e validação. Não versione senhas, tokens, chaves privadas ou capturas com credenciais. Confira o commit remoto após cada entrega.
 
-## Rally de dezembro
+## Aulas
 
-[Aulas 17 a 30 e calendário vigente](rally/README.md). [Aulas anteriores](aulas/README.md).
+[Consulte os tutoriais das Aulas 01 a 30](aulas/README.md).

@@ -36,7 +36,7 @@ Esta pasta contém os roteiros públicos da disciplina **Redes de Computadores I
 | 24/11 | Aula 14 — laboratório integrado e revisão |
 | 26/11 | Aula 15 — Avaliação 1 |
 
-Os números identificam blocos de conteúdo. Aulas 01 a 16 concluídas; o calendário abaixo continua a partir da Aula 17.
+Os números identificam blocos de conteúdo. Aulas 01 a 16 concluídas; a sequência de tutoriais continua a partir da Aula 17.
 
 ## Sobre as Aulas 01 a 04
 
@@ -80,8 +80,21 @@ Aqui não são publicados:
 - chaves privadas;
 - anotações exclusivas do professor.
 
-## Rally de dezembro de 2026
+## Segundo bloco — Aulas 17 a 30
 
-[Calendário e tutoriais a partir da Aula 17](../rally/README.md).
+- [Aula 17 — FTP: modos ativo/passivo](aula-17/tutorial.md)
+- [Aula 18 — SMTP e Postfix](aula-18/tutorial.md)
+- [Aula 19 — Postfix, DNS e MX](aula-19/tutorial.md)
+- [Aula 20 — POP3 e IMAP4](aula-20/tutorial.md)
+- [Aula 21 — E-mail integrado e TLS](aula-21/tutorial.md)
+- [Aula 22 — Firewall local](aula-22/tutorial.md)
+- [Aula 23 — Troubleshooting de firewall](aula-23/tutorial.md)
+- [Aula 24 — Firewall de borda e NAT](aula-24/tutorial.md)
+- [Aula 25 — Proxy Squid](aula-25/tutorial.md)
+- [Aula 26 — Análise de pacotes com tcpdump](aula-26/tutorial.md)
+- [Aula 27 — Troubleshooting integrado](aula-27/tutorial.md)
+- [Aula 28 — Comissionamento](aula-28/tutorial.md)
+- [Aula 29 — Checkpoint](aula-29/tutorial.md)
+- [Aula 30 — Avaliação 2](aula-30/tutorial.md)
 
 Cada aula prática segue o ciclo pré-diagnóstico, configuração, homologação, incidente e entrega no repositório individual Classroom 50.
