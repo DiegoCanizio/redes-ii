@@ -4,7 +4,7 @@ Esta pasta contém os roteiros públicos da disciplina **Redes de Computadores I
 
 ## Primeiro bloco
 
-~~~text
+```text
 01  Git, GitHub e início do portfólio
 02  Linux básico, comandos de rede e primeiro script Bash
 03  Interfaces, endereçamento, rotas e Netplan
@@ -20,79 +20,33 @@ Esta pasta contém os roteiros públicos da disciplina **Redes de Computadores I
 13  Nginx, virtual host, DNS e logs
 14  Laboratório integrado e checkpoint
 15  Avaliação 1
-~~~
+```
 
-## Segundo bloco
+## Calendário atualizado — novembro de 2026
 
-~~~text
-16  FTP: serviço, autenticação e transferência
-17  FTP: modos ativo/passivo, canais de dados e troubleshooting
-18  SMTP por dentro e primeira configuração do Postfix
-19  Postfix, DNS e registros MX
-20  POP3 e IMAP4 com Dovecot
-21  Sistema de e-mail integrado
-22  TLS aplicado ao correio eletrônico
-23  Firewall com nftables
-24  Firewall aplicado e troubleshooting
-25  Proxy e filtragem de conteúdo com Squid
-26  Análise de pacotes com tcpdump
-27  Troubleshooting integrado de serviços
-28  Integração e comissionamento da infraestrutura
-29  Checkpoint e preparação para a Avaliação 2
-30  Avaliação 2
-~~~
+| Data | Atividade |
+|---|---|
+| 27/10 | Aula 8 — realizada e validada |
+| 29/10 | Aula 9 — realizada e validada |
+| 03/11 | Aula 10 — DNS reverso e consultas |
+| 05/11 | Conferência da integração DHCP/DNS, HTTP básico e introdução ao Nginx — aulas 11, 12 e início da 13 |
+| 10 e 12/11 | Eventos prováveis; sem conteúdo novo previsto |
+| 17/11 | Continuação da aula 13 — virtual host, acesso por nome, logs e diagnóstico |
+| 19/11 | Sem aula |
+| 24/11 | Aula 14 — laboratório integrado e revisão |
+| 26/11 | Aula 15 — Avaliação 1 |
 
-## Organização dos tutoriais a partir da Aula 16
+Os números identificam os blocos de conteúdo. Dois tutoriais podem ser utilizados no mesmo encontro. Os eventos são contabilizados como encontros, sem acrescentar conteúdo aos tutoriais. As aulas 1 a 9 já foram utilizadas e testadas. A aula 8 ocorreu em 27/10/2026 e a aula 9 em 29/10/2026; até a aula 9, tudo funcionou conforme relato do professor.
 
-Os tutoriais do segundo bloco **não possuem datas fixas**.
+## Sobre as Aulas 01 a 04
 
-A numeração representa a sequência didática, não necessariamente um encontro de calendário.
+Esses roteiros foram consolidados após os encontros para refletir o percurso efetivamente realizado pela turma. Eles não devem ser interpretados como novas tarefas retroativas.
 
-Cada tutorial foi planejado como um **bloco de referência de aproximadamente 100 minutos**. Em encontros de 150 minutos, o professor poderá utilizar o tempo adicional para aprofundamento, troubleshooting, validação, portfólio ou início do bloco seguinte.
+## A partir da Aula 05
 
-A estrutura pedagógica adotada é:
+Os roteiros utilizam a infraestrutura persistente:
 
-~~~text
-conceito e arquitetura
-        ↓
-implantação guiada
-        ↓
-validação funcional
-        ↓
-ferramentas de diagnóstico
-        ↓
-troubleshooting sem roteiro de correção
-~~~
-
-Os comandos de implantação, diagnóstico e validação continuam sendo apresentados explicitamente.
-
-Nas atividades de troubleshooting, o aluno recebe o sintoma, os requisitos ou o estado esperado, mas deve selecionar ferramentas, interpretar evidências, localizar a causa, corrigir e validar.
-
-Método da disciplina:
-
-~~~text
-Sintoma
-→ Hipótese
-→ Teste
-→ Evidência
-→ Causa
-→ Correção
-→ Validação
-~~~
-
-## Distribuição de carga do segundo bloco
-
-As Aulas 16 a 30 representam **15 blocos de 100 minutos**, equivalentes a **30 horas-aula**.
-
-Como após a Avaliação 1 restam 32 horas-aula da disciplina, permanecem **2 horas-aula de margem** para ajustes de calendário, extensão de encontros, recuperação, aprofundamento ou necessidades institucionais.
-
-Essa margem não está vinculada a um tutorial específico.
-
-## Infraestrutura persistente
-
-Os roteiros utilizam:
-
-~~~text
+```text
 PC Windows
     │
     │ SSH
@@ -103,9 +57,7 @@ srv-r2-sNN
           │
           ▼
       cli-r2-sNN
-~~~
-
-Todos os estudantes podem utilizar a mesma rede interna porque cada laboratório é isolado.
+```
 
 ## Regras permanentes
 
@@ -113,9 +65,8 @@ Todos os estudantes podem utilizar a mesma rede interna porque cada laboratório
 - não criar gateway padrão pela `lab0` sem orientação;
 - não alterar a porta interna 22 do SSH;
 - não versionar senhas, tokens ou chaves privadas;
-- validar uma configuração antes de reiniciar ou recarregar um serviço sempre que a ferramenta permitir;
-- registrar evidências do funcionamento;
-- durante troubleshooting, aplicar mudanças orientadas por evidências.
+- validar uma configuração antes de reiniciar um serviço sempre que a ferramenta permitir;
+- registrar evidências do funcionamento.
 
 ## Entregas
 
@@ -129,8 +80,6 @@ Aqui não são publicados:
 - chaves privadas;
 - anotações exclusivas do professor.
 
-## Calendário
+## Rally de dezembro de 2026
 
-Datas, alterações de horário e redistribuição entre encontros devem permanecer fora dos tutoriais sempre que possível.
-
-Isso permite ajustar o calendário sem modificar materiais cujo conteúdo técnico continua válido.
+[Consulte o cronograma e os roteiros vigentes](../rally/README.md). Os procedimentos do Rally prevalecem sobre os tutoriais históricos em caso de divergência.
