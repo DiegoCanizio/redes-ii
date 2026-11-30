@@ -1,140 +1,273 @@
-# Aula 22 — TLS aplicado ao correio eletrônico
+# Aula 22 — Firewall com nftables
 
-**Bloco de referência:** 100 minutos
+> **Atenção — Rally 2026:** este é o roteiro histórico. No laboratório persistente, siga [o roteiro vigente](../../rally/04-tls-firewall.md). Não execute `flush ruleset`, não altere `host0`, nem aplique regras globais que possam cortar o gerenciamento.
 
-## Objetivos
+## Objetivo
 
-Ao final desta aula, você deverá conseguir:
+Aplicar uma política:
 
-- explicar por que as credenciais observadas anteriormente precisam de proteção;
-- gerar um certificado de laboratório;
-- configurar TLS no Postfix e no Dovecot;
-- validar SMTP com STARTTLS;
-- validar IMAPS e POP3S;
-- utilizar `openssl s_client` para observar a negociação TLS;
-- diagnosticar falhas básicas de certificado, porta e configuração.
+```text
+bloquear por padrão
+permitir explicitamente o necessário
+```
 
-O foco é TLS aplicado aos serviços de correio, não um módulo isolado de segurança.
+Servidor:
 
-## 1. Do texto claro ao TLS
+```text
+SSH   TCP/22
+HTTP  TCP/80
+HTTPS TCP/443
+```
 
-~~~text
-SMTP 25  → STARTTLS
-IMAP 143 → IMAPS 993
-POP3 110 → POP3S 995
-~~~
+---
 
-## 2. Gere um certificado
+# Bloco 0
 
-~~~bash
-sudo openssl req -x509 -newkey rsa:2048 -nodes   -keyout /etc/ssl/private/mail.empresa.test.key   -out /etc/ssl/certs/mail.empresa.test.crt   -days 30   -subj "/CN=mail.empresa.test"   -addext "subjectAltName=DNS:mail.empresa.test"
+Servidor:
 
-sudo chmod 600 /etc/ssl/private/mail.empresa.test.key
-~~~
+```bash
+sudo apt update
+sudo apt install -y nftables nginx openssh-server curl python3
+sudo systemctl start nginx ssh
+```
 
-Observe:
+Cliente:
 
-~~~bash
-openssl x509 -in /etc/ssl/certs/mail.empresa.test.crt   -noout -subject -issuer -dates -ext subjectAltName
-~~~
+```bash
+sudo apt update
+sudo apt install -y curl netcat-openbsd openssh-client git gh
+```
 
-## 3. Configure Postfix
+Antes do firewall:
 
-~~~bash
-sudo postconf -e 'smtpd_tls_cert_file = /etc/ssl/certs/mail.empresa.test.crt'
-sudo postconf -e 'smtpd_tls_key_file = /etc/ssl/private/mail.empresa.test.key'
-sudo postconf -e 'smtpd_tls_security_level = may'
-sudo postfix check
-sudo systemctl restart postfix
-~~~
+```bash
+ss -lntp
+```
 
-## 4. Configure Dovecot
+Teste:
 
-Em `/etc/dovecot/conf.d/10-ssl.conf`:
+```bash
+ping -c 3 192.168.50.10
+nc -vz 192.168.50.10 22
+curl http://192.168.50.10/
+```
 
-~~~conf
-ssl = required
-ssl_cert = </etc/ssl/certs/mail.empresa.test.crt
-ssl_key = </etc/ssl/private/mail.empresa.test.key
-~~~
+---
 
-Em `10-auth.conf`:
+# Parte 1 — Backup
 
-~~~conf
-disable_plaintext_auth = yes
-~~~
+Servidor:
 
-Valide:
+```bash
+sudo cp /etc/nftables.conf /etc/nftables.conf.original
+```
 
-~~~bash
-sudo doveconf -n
-sudo systemctl restart dovecot
-~~~
+---
 
-## 5. Verifique as portas
+# Parte 2 — Crie o ruleset
 
-~~~bash
-sudo ss -lntp | grep -E ':(25|993|995)\b'
-~~~
+```bash
+sudo nano /etc/nftables.conf
+```
 
-## 6. SMTP com STARTTLS
+Use:
 
-~~~bash
-openssl s_client   -connect mail.empresa.test:25   -starttls smtp   -servername mail.empresa.test
-~~~
+```nft
+#!/usr/sbin/nft -f
 
-## 7. IMAPS
+flush ruleset
 
-~~~bash
-openssl s_client   -connect mail.empresa.test:993   -servername mail.empresa.test
-~~~
+table inet filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
 
-## 8. POP3S
+        iifname "lo" accept
+        ct state established,related accept
 
-~~~bash
-openssl s_client   -connect mail.empresa.test:995   -servername mail.empresa.test
-~~~
+        ip protocol icmp counter accept
 
-## 9. Confiança
+        ip saddr 192.168.50.0/24 tcp dport 22 counter accept
+        ip saddr 192.168.50.0/24 tcp dport { 80, 443 } counter accept
+    }
 
-~~~text
-TLS funcionando
-≠
-certificado confiável por uma CA pública
-~~~
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
 
-O certificado autoassinado permite o experimento, mas não estabelece confiança pública.
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}
+```
 
-## 10. Ferramentas de diagnóstico e validação
+---
 
-~~~bash
-openssl x509 -in /etc/ssl/certs/mail.empresa.test.crt -noout -text
-postconf | grep tls
-sudo postfix check
-sudo journalctl -u postfix -n 60 --no-pager
-sudo doveconf -n | grep -E 'ssl|auth'
-sudo journalctl -u dovecot -n 60 --no-pager
-sudo ss -lntp
-openssl s_client -connect mail.empresa.test:993 -servername mail.empresa.test
-~~~
+# Parte 3 — Interprete
 
-## 11. Troubleshooting
+Complete:
 
-Possíveis sintomas:
+```text
+input:
+____________________________________________________________
 
-~~~text
-A porta está aberta, mas o handshake falha.
-O serviço apresenta certificado diferente do esperado.
-SMTP funciona, mas STARTTLS não é anunciado.
-~~~
+output:
+____________________________________________________________
 
-O aluno deverá localizar a causa usando evidências.
+forward:
+____________________________________________________________
 
-## 12. Portfólio
+policy drop:
+____________________________________________________________
+```
 
-~~~text
-email/aula-22/
-└── README.md
-~~~
+---
 
-Não versione a chave privada.
+# Parte 4 — Valide antes de aplicar
+
+```bash
+sudo nft -c -f /etc/nftables.conf
+```
+
+Se houver erro, **não aplique**.
+
+Depois:
+
+```bash
+sudo nft -f /etc/nftables.conf
+```
+
+---
+
+# Parte 5 — Veja as regras
+
+```bash
+sudo nft list ruleset
+```
+
+---
+
+# Parte 6 — Teste o permitido
+
+Cliente:
+
+```bash
+ping -c 3 192.168.50.10
+```
+
+```bash
+nc -vz 192.168.50.10 22
+```
+
+```bash
+curl http://192.168.50.10/
+```
+
+---
+
+# Parte 7 — Serviço em porta não permitida
+
+Servidor:
+
+```bash
+python3 -m http.server 8080 --bind 192.168.50.10
+```
+
+Em outro terminal:
+
+```bash
+ss -lntp | grep ':8080'
+```
+
+Cliente:
+
+```bash
+nc -vz -w 3 192.168.50.10 8080
+```
+
+Responda:
+
+### O serviço está em LISTEN?
+
+```text
+☐ Sim
+☐ Não
+```
+
+### O cliente consegue acessar?
+
+```text
+☐ Sim
+☐ Não
+```
+
+### Que nova camada explica a diferença?
+
+____________________________________________________________________
+
+---
+
+# Parte 8 — Counters
+
+Servidor:
+
+```bash
+sudo nft list ruleset
+```
+
+Repita alguns testes e execute novamente.
+
+O que mudou?
+
+____________________________________________________________________
+
+---
+
+# Parte 9 — Persistência
+
+```bash
+sudo systemctl enable nftables
+```
+
+---
+
+# Parte 10 — Portfólio
+
+```text
+firewall/aula-22/
+├── README.md
+└── nftables.conf
+```
+
+README:
+
+```markdown
+# Aula 22 — nftables
+
+## Política
+- input:
+- output:
+- forward:
+
+## Regras permitidas
+
+## Testes
+- ICMP:
+- SSH:
+- HTTP:
+- TCP/8080:
+
+## Evidência
+Explique por que LISTEN não garante acessibilidade.
+
+## Counters
+```
+
+Copie `/etc/nftables.conf`.
+
+Versione e encerre a autenticação.
+
+---
+
+# Próxima aula
+
+Política de firewall e troubleshooting.

@@ -1,100 +1,272 @@
-# Aula 24 — Firewall aplicado e troubleshooting
+# Aula 24 — Proxy e filtragem com Squid
 
-**Bloco de referência:** 100 minutos
+> **Atenção — Rally 2026:** este é o roteiro histórico. No laboratório persistente, siga [o roteiro vigente](../../rally/05-borda-proxy.md). Não execute `flush ruleset`, não altere `host0`, nem aplique regras globais que possam cortar o gerenciamento.
 
-## Objetivos
+## Objetivo
 
-Ao final desta aula, você deverá conseguir:
+Usar um proxy explícito:
 
-- transformar requisitos em regras de firewall;
-- restringir acesso por origem;
-- interpretar ordem e prioridade de regras;
-- testar portas permitidas e bloqueadas;
-- utilizar ruleset, contadores, tcpdump e testes de aplicação;
-- diagnosticar falhas de filtragem sem roteiro de correção.
+```text
+cliente → Squid :3128 → destino
+```
 
-## 1. Estado inicial
+e aplicar política de acesso.
 
-~~~bash
-sudo nft list ruleset
-sudo ss -lntup
-~~~
+---
 
-## 2. Regras por origem
-
-Exemplo:
-
-~~~nft
-ip saddr 192.168.50.0/24 tcp dport 80 accept
-~~~
-
-A regra combina origem, protocolo, porta e ação.
-
-## 3. Ordem das regras
-
-~~~bash
-sudo nft -a list chain inet filter input
-~~~
-
-Leia de cima para baixo.
-
-## 4. Testes controlados
-
-~~~bash
-nc -vz 192.168.50.10 22
-nc -vz 192.168.50.10 25
-nc -vz 192.168.50.10 80
-nc -vz 192.168.50.10 993
-~~~
-
-Compare com:
-
-~~~bash
-sudo ss -lntup
-~~~
-
-Uma porta em LISTEN não garante acesso remoto.
-
-## 5. Observe o tráfego
+# Bloco 0
 
 Servidor:
 
-~~~bash
-sudo tcpdump -ni lab0 tcp port 80
-~~~
+```bash
+sudo apt update
+sudo apt install -y squid nginx curl
+```
 
 Cliente:
 
-~~~bash
-curl -v http://192.168.50.10/
-~~~
+```bash
+sudo apt update
+sudo apt install -y curl git gh
+```
 
-## 6. Ferramentas de diagnóstico e validação
+Prepare seu portfólio.
 
-~~~bash
-sudo nft -c -f /etc/nftables.conf
-sudo nft -a list ruleset
-sudo ss -lntup
-systemctl is-active NOME
-nc -vz 192.168.50.10 PORTA
-curl -v URL
-dig @192.168.50.10 NOME
-sudo tcpdump -ni lab0 FILTRO
-~~~
+---
 
-Os validadores específicos dos serviços continuam válidos.
+# Parte 1 — Backup
 
-## 7. Troubleshooting
+Servidor:
 
-O professor aplicará um ou mais incidentes.
+```bash
+sudo cp /etc/squid/squid.conf /etc/squid/squid.conf.original
+```
 
-Serão fornecidas as funcionalidades esperadas, não a regra incorreta.
+---
 
-Use o método da disciplina e registre evidências.
+# Parte 2 — ACL da rede
 
-## 8. Portfólio
+Edite:
 
-~~~text
-firewall/aula-24/
-└── README.md
-~~~
+```bash
+sudo nano /etc/squid/squid.conf
+```
+
+Antes das regras finais de negação, configure:
+
+```conf
+acl redes2 src 192.168.50.0/24
+
+http_access allow localhost
+http_access allow redes2
+http_access deny all
+```
+
+---
+
+# Parte 3 — Valide
+
+```bash
+sudo squid -k parse
+```
+
+Se não houver erro:
+
+```bash
+sudo systemctl restart squid
+```
+
+Verifique:
+
+```bash
+ss -lntp | grep ':3128'
+```
+
+---
+
+# Parte 4 — Use o proxy
+
+Cliente:
+
+```bash
+curl -x http://192.168.50.10:3128 \
+  http://example.com/
+```
+
+Se o professor indicar um destino local, utilize o endereço fornecido.
+
+---
+
+# Parte 5 — Observe o log
+
+Servidor:
+
+```bash
+sudo tail -f /var/log/squid/access.log
+```
+
+Repita uma requisição.
+
+Registre:
+
+```text
+cliente:
+____________________________________________________________
+
+destino:
+____________________________________________________________
+
+resultado:
+____________________________________________________________
+```
+
+---
+
+# Parte 6 — Bloqueie um domínio
+
+Antes do `allow redes2`, adicione:
+
+```conf
+acl bloqueados dstdomain .example.com
+http_access deny bloqueados
+```
+
+Valide:
+
+```bash
+sudo squid -k parse
+```
+
+Recarregue:
+
+```bash
+sudo systemctl reload squid
+```
+
+Cliente:
+
+```bash
+curl -v -x http://192.168.50.10:3128 \
+  http://example.com/
+```
+
+---
+
+# Parte 7 — Analise a negação
+
+Pergunta:
+
+### Houve timeout de rede?
+
+```text
+☐ Sim
+☐ Não
+```
+
+### O Squid respondeu?
+
+```text
+☐ Sim
+☐ Não
+```
+
+Veja:
+
+```bash
+sudo tail -n 20 /var/log/squid/access.log
+```
+
+---
+
+# Parte 8 — HTTPS
+
+Cliente:
+
+```bash
+curl -v -x http://192.168.50.10:3128 \
+  https://example.com/
+```
+
+Procure no log algo relacionado a:
+
+```text
+CONNECT
+```
+
+Responda:
+
+### O Squid está recebendo o conteúdo HTTP interno da sessão TLS em texto claro?
+
+```text
+☐ Sim
+☐ Não
+```
+
+---
+
+# Parte 9 — Limites
+
+Explique:
+
+```text
+HTTP:
+____________________________________________________________
+
+HTTPS:
+____________________________________________________________
+
+Por que não faremos interceptação TLS:
+____________________________________________________________
+```
+
+---
+
+# Parte 10 — nftables × Squid
+
+Complete:
+
+| Aspecto | nftables | Squid |
+|---|---|---|
+| Atua como proxy da aplicação? | | |
+| Pode responder “Access Denied”? | | |
+| Regras por porta/IP | | |
+| ACL de destino Web | | |
+
+---
+
+# Parte 11 — Portfólio
+
+```text
+proxy/aula-24/
+├── README.md
+└── squid-aula24.conf
+```
+
+README:
+
+```markdown
+# Aula 24 — Squid
+
+## Proxy explícito
+
+## ACL de origem
+
+## Requisição permitida
+
+## Requisição bloqueada
+
+## Logs
+
+## HTTPS/CONNECT
+Explique o limite de inspeção.
+
+## Comparação com nftables
+```
+
+Versione e encerre a autenticação.
+
+---
+
+# Próxima aula
+
+Avaliação Prática 2 — Troubleshooting.

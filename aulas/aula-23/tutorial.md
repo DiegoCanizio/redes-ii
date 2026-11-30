@@ -1,131 +1,269 @@
-# Aula 23 — Firewall com nftables
+# Aula 23 — Troubleshooting de firewall
 
-**Bloco de referência:** 100 minutos
+> **Atenção — Rally 2026:** este é o roteiro histórico. No laboratório persistente, siga [o roteiro vigente](../../rally/05-borda-proxy.md). Não execute `flush ruleset`, não altere `host0`, nem aplique regras globais que possam cortar o gerenciamento.
 
-## Objetivos
+## Objetivo
 
-Ao final desta aula, você deverá conseguir:
+Distinguir:
 
-- explicar o papel de um firewall no host;
-- identificar serviços e portas necessários;
-- criar uma política básica com nftables;
-- permitir conexões estabelecidas;
-- liberar serviços explicitamente;
-- validar regras antes de aplicar;
-- distinguir falha de serviço de bloqueio por firewall.
+```text
+serviço parado
+```
 
-## 1. Observe os serviços
+de:
 
-~~~bash
-sudo ss -lntup
-~~~
+```text
+serviço ativo + firewall bloqueando
+```
 
-Relacione serviço e porta já estudados.
+---
 
-## 2. Instale
+# Bloco 0
 
-~~~bash
+Servidor:
+
+```bash
 sudo apt update
-sudo apt install -y nftables
-sudo nft list ruleset
-~~~
+sudo apt install -y nftables nginx openssh-server python3 tcpdump
+```
 
-## 3. Faça backup
+Cliente:
 
-~~~bash
-sudo cp /etc/nftables.conf /etc/nftables.conf.original
-~~~
+```bash
+sudo apt update
+sudo apt install -y curl netcat-openbsd tcpdump git gh
+```
 
-## 4. Crie uma política inicial
+Recupere o `nftables.conf` da Aula 22:
 
-~~~nft
-#!/usr/sbin/nft -f
-
-flush ruleset
-
-table inet filter {
-    chain input {
-        type filter hook input priority 0;
-        policy drop;
-
-        iif "lo" accept
-        ct state established,related accept
-        ip protocol icmp accept
-        tcp dport 22 accept
-    }
-
-    chain forward {
-        type filter hook forward priority 0;
-        policy drop;
-    }
-
-    chain output {
-        type filter hook output priority 0;
-        policy accept;
-    }
-}
-~~~
-
-## 5. Valide antes de aplicar
-
-~~~bash
+```bash
 sudo nft -c -f /etc/nftables.conf
-~~~
+sudo nft -f /etc/nftables.conf
+```
 
-Depois:
+---
 
-~~~bash
-sudo systemctl restart nftables
+# Parte 1 — Aplicação de teste
+
+Servidor:
+
+```bash
+python3 -m http.server 8080 --bind 192.168.50.10
+```
+
+Em outro terminal:
+
+```bash
+ss -lntp | grep ':8080'
+```
+
+Cliente:
+
+```bash
+curl --max-time 3 http://192.168.50.10:8080/
+```
+
+---
+
+# Parte 2 — Libere temporariamente 8080
+
+Servidor:
+
+```bash
+sudo nft add rule inet filter input \
+  ip saddr 192.168.50.0/24 tcp dport 8080 counter accept
+```
+
+Teste novamente.
+
+---
+
+# Parte 3 — Incidente A
+
+Pare o servidor Python.
+
+Cliente:
+
+```bash
+nc -vz -w 3 192.168.50.10 8080
+```
+
+Servidor:
+
+```bash
+ss -lntp | grep ':8080'
+```
+
+Capture:
+
+```bash
+sudo tcpdump -i <INTERFACE-REDES2> -nn 'tcp port 8080'
+```
+
+Registre:
+
+```text
+Sintoma:
+____________________________________________________________
+
+Evidência:
+____________________________________________________________
+
+Causa:
+____________________________________________________________
+```
+
+---
+
+# Parte 4 — Incidente B
+
+Inicie novamente:
+
+```bash
+python3 -m http.server 8080 --bind 192.168.50.10
+```
+
+Em outro terminal, recarregue o ruleset original:
+
+```bash
+sudo nft -f /etc/nftables.conf
+```
+
+Cliente:
+
+```bash
+nc -vz -w 3 192.168.50.10 8080
+```
+
+Servidor:
+
+```bash
+ss -lntp | grep ':8080'
 sudo nft list ruleset
-~~~
+```
 
-## 6. Libere os serviços necessários
+Registre:
 
-Conforme o ambiente, acrescente regras para DNS, HTTP, SMTP, IMAP/POP3 e variantes TLS.
+```text
+Sintoma:
+____________________________________________________________
 
-Valide novamente antes de aplicar.
+Evidência:
+____________________________________________________________
 
-## 7. Teste do cliente
+Causa:
+____________________________________________________________
+```
 
-Exemplos:
+---
 
-~~~bash
-dig @192.168.50.10 empresa.test
-curl -I http://192.168.50.10/
-nc -vz 192.168.50.10 25
-nc -vz 192.168.50.10 993
-~~~
+# Parte 5 — Compare
 
-Teste também uma porta que deve permanecer bloqueada.
+| Evidência | Serviço parado | Firewall bloqueando |
+|---|---|---|
+| `ss` mostra LISTEN? | | |
+| pacote chega ao host? | | |
+| regra permite 8080? | | |
+| cliente acessa? | | |
 
-## 8. Ferramentas de diagnóstico e validação
+---
 
-~~~bash
+# Parte 6 — Implemente o requisito
+
+Requisito:
+
+> TCP/8080 deve ser acessível somente a partir de `192.168.50.0/24`.
+
+Adicione ao arquivo:
+
+```nft
+ip saddr 192.168.50.0/24 tcp dport 8080 counter accept
+```
+
+Valide:
+
+```bash
 sudo nft -c -f /etc/nftables.conf
-sudo nft -a list ruleset
-sudo ss -lntup
-systemctl is-active NOME_DO_SERVICO
-nc -vz 192.168.50.10 PORTA
-sudo tcpdump -ni lab0 port PORTA
-~~~
+```
 
-## 9. Troubleshooting
+Aplique:
 
-Exemplo:
+```bash
+sudo nft -f /etc/nftables.conf
+```
 
-~~~text
-DNS funciona.
-SMTP funciona.
-HTTP deixou de responder.
-O Nginx continua ativo.
-~~~
+Teste.
 
-O aluno deverá provar se a falha está no serviço, porta, rede ou firewall.
+---
 
-## 10. Portfólio
+# Parte 7 — Veja counters e handles
 
-~~~text
+```bash
+sudo nft -a list chain inet filter input
+```
+
+Observe:
+
+```text
+counter
+handle
+```
+
+---
+
+# Parte 8 — Diagnóstico final
+
+O professor fornecerá apenas o sintoma.
+
+Use:
+
+```text
+Sintoma
+→ Hipótese
+→ Teste
+→ Evidência
+→ Causa
+→ Correção
+→ Validação
+```
+
+Não altere regras sem evidência.
+
+---
+
+# Parte 9 — Portfólio
+
+```text
 firewall/aula-23/
 ├── README.md
-└── nftables.conf
-~~~
+└── nftables-final.conf
+```
+
+README:
+
+```markdown
+# Aula 23 — Troubleshooting de firewall
+
+## Incidente A — serviço parado
+### Evidências
+### Causa
+### Validação
+
+## Incidente B — firewall
+### Evidências
+### Causa
+### Validação
+
+## Comparação
+
+## Política final
+Justifique a regra TCP/8080.
+```
+
+Versione e encerre a autenticação.
+
+---
+
+# Próxima aula
+
+Proxy e filtragem de conteúdo com Squid.

@@ -28,15 +28,16 @@ Ao longo da disciplina, serão trabalhados serviços e tecnologias relacionados 
 - captura e análise de tráfego;
 - DHCP;
 - DNS;
-- HTTP e Nginx;
-- FTP;
-- SMTP, POP3 e IMAP4;
-- DNS aplicado ao correio eletrônico;
-- TLS aplicado aos serviços de correio;
+- HTTP e HTTPS;
+- FTP, SFTP e SCP;
+- SMTP, POP3 e IMAP;
+- TLS e certificados;
 - firewall com `nftables`;
 - proxy e filtragem de conteúdo;
-- captura e análise de tráfego com `tcpdump`;
-- integração, comissionamento e troubleshooting de serviços.
+- monitoramento e gerenciamento de redes;
+- SNMP;
+- Docker e Docker Compose;
+- integração e reconstrução de serviços.
 
 A disciplina possui forte componente prático. O objetivo não é apenas executar comandos, mas compreender **o que está acontecendo, como verificar se funcionou e como diagnosticar quando não funcionar**.
 
@@ -69,36 +70,17 @@ Cada tutorial pode conter:
 - evidências a serem produzidas;
 - atividades de consolidação.
 
-Os roteiros apresentam explicitamente os conceitos, a implantação, as ferramentas de diagnóstico e os procedimentos de validação. A autonomia aumenta principalmente nas atividades de troubleshooting: o estudante recebe o sintoma e o estado esperado, mas deve selecionar as ferramentas, interpretar evidências, localizar a causa, corrigir e validar.
+Nas primeiras aulas, os roteiros serão mais detalhados e guiados. Ao longo do semestre, a quantidade de instruções será reduzida progressivamente, exigindo maior autonomia na configuração e no diagnóstico.
 
 ---
 
 ## Ambiente de laboratório
 
-As atividades utilizam ambientes Linux persistentes e isolados, com uma máquina lógica de servidor e uma de cliente para cada estudante.
+As atividades utilizam **máquinas virtuais Ubuntu Server**.
 
-A topologia didática principal é:
+Como os computadores do laboratório podem ser restaurados entre os encontros, as VMs devem ser tratadas como ambientes **descartáveis**.
 
-```text
-PC do estudante
-      │
-      │ SSH
-      ▼
-srv-r2-sNN
-    ├── host0 → gerenciamento
-    └── lab0
-          │
-          │ rede isolada
-          ▼
-      cli-r2-sNN
-          └── lab0
-```
-
-A interface `host0` é utilizada para gerenciamento e não deve ser alterada sem orientação.
-
-A interface `lab0` é utilizada nos experimentos da disciplina. Como cada laboratório é isolado, todos os estudantes podem reutilizar o mesmo endereçamento interno.
-
-A filosofia de trabalho da disciplina permanece:
+A filosofia de trabalho da disciplina é:
 
 ```text
 manual
@@ -110,9 +92,32 @@ versionado
 scriptado
   ↓
 automatizado
+  ↓
+containerizado
 ```
 
-> **Mais importante do que preservar uma configuração é ser capaz de compreendê-la, validá-la e reconstruí-la quando necessário.**
+Ou, de forma mais direta:
+
+> **Não precisamos preservar a máquina. Precisamos ser capazes de reconstruí-la.**
+
+A topologia básica utilizada ao longo da disciplina será composta por duas VMs:
+
+```text
+                         INTERNET
+                            │
+                           NAT
+                    ┌───────┴───────┐
+                    │               │
+             ┌──────┴──────┐ ┌──────┴──────┐
+             │  cli-redes2 │ │ srv-redes2  │
+             │   Cliente   │ │  Servidor   │
+             └──────┬──────┘ └──────┬──────┘
+                    │               │
+                    └──── REDES2 ───┘
+                       rede interna
+```
+
+A interface NAT será utilizada principalmente para acesso externo e instalação de pacotes. A rede interna `REDES2` será utilizada nos experimentos da disciplina.
 
 ---
 
@@ -348,3 +353,7 @@ para acessar os roteiros já publicados.
 Os materiais deste repositório são destinados ao uso didático na disciplina Redes de Computadores II.
 
 Caso uma licença aberta específica seja adotada posteriormente, ela será indicada neste repositório.
+
+## Rally de dezembro de 2026
+
+[Acesse os roteiros e o calendário atualizados](rally/README.md).
