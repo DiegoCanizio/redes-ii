@@ -31,7 +31,7 @@ Mensagem de teste M01.
 .
 ```
 
-Aguarde as respostas SMTP antes de avançar. Registre o Queue ID do 250 final e confirme cada mensagem na INBOX correspondente via IMAP. Não reenvie mensagens já entregues. Registre a linha de base na Aula 20. Após configurar TLS na Aula 21, confirme a leitura segura das originais e aguarde autorização.
+Aguarde as respostas SMTP antes de avançar. Registre o Queue ID do 250 final e confirme cada mensagem na INBOX correspondente via IMAP. Não reenvie mensagens já entregues. Guarde as anotações da linha de base localmente durante a Aula 20, sem entrega ou commit. Após configurar TLS na Aula 21, confirme a leitura segura das originais e aguarde autorização.
 
 ## 2. Contextualização
 
@@ -70,4 +70,4 @@ Não desabilite a verificação TLS, não envie credenciais por conexão não ve
 
 ## 7. Entrega — Classroom 50
 
-Documente sintomas, hipóteses, testes, causas, intervenções e homologação, incluindo a tabela das seis mensagens. Utilize `email/aula-20/README.md` para preparação e `email/aula-21/README.md` para o relatório integrado. Faça commit e push no portfólio individual. Se não aplicado, registre a situação sem inventar resultados.
+Documente sintomas, hipóteses, testes, causas, intervenções e homologação, incluindo a tabela das seis mensagens. Consolide as evidências da preparação da Aula 20 e o relatório integrado exclusivamente em `email/aula-21/README.md`. A Aula 20 não possui entrega nem commit separado. Faça commit e push no portfólio individual. Se não aplicado, registre a situação sem inventar resultados.

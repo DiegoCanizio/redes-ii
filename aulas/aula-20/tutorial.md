@@ -68,30 +68,30 @@ Registre, para cada teste, o comando, resultado esperado e observado:
 
 Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-## 5. Preparação do chamado integrado
+## 5. Atividade prática — preparação das mensagens para a Aula 21
 
-Não aplique incidente isolado nesta aula. Prepare as seis mensagens conforme a seção 1 do [Chamado Técnico INC-020/021](../aula-21/Chamado%20T%C3%A9cnico%20INC-020-021.md). Registre Message-ID, Queue ID e presença na INBOX de cada destinatário. Explore LIST, LSUB, SEARCH, UID SEARCH, UID FETCH e POP3 UIDL. Preserve as mensagens para a Aula 21.
+Agora que o Dovecot está funcionando, vamos utilizar o Postfix para enviar mensagens e os protocolos IMAP e POP3 para consultar as caixas postais de Alice e Bob.
 
-## 6. Portfólio e entrega — Classroom 50
+1. Consulte a tabela de mensagens e o exemplo de envio na seção 1 do [Chamado Técnico INC-020/021](../aula-21/Chamado%20T%C3%A9cnico%20INC-020-021.md).
+2. Envie as seis mensagens por SMTP, utilizando o domínio real do seu laboratório e os assuntos e Message-ID indicados. Se uma mensagem já estiver entregue, não a envie novamente.
+3. Anote o Queue ID retornado pelo Postfix após cada envio.
+4. Acesse as caixas postais de Alice e Bob por IMAP. Confirme, pelos cabeçalhos das mensagens, que cada destinatário recebeu as três mensagens previstas.
+5. Consulte as mensagens por POP3 e compare os resultados com os obtidos por IMAP.
 
-No seu repositório individual já associado ao Classroom 50, utilize:
+Durante a prática, experimente os seguintes comandos IMAP, após autenticar:
 
 ```text
-email/aula-20/
-└── README.md
+a2 LIST "" "*"
+a3 LSUB "" "*"
+a4 SELECT INBOX
+a5 SEARCH ALL
+a6 UID SEARCH ALL
+a7 FETCH 1:* (UID BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT MESSAGE-ID)])
+a8 LOGOUT
 ```
 
-Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e a tabela das seis mensagens preparadas; referencie o relatório integrado em ../aula-21/README.md. Inclua doveconf -n revisado e comparação dos protocolos. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. O incidente integrado será aplicado apenas após homologação TLS na Aula 21.
+Execute FETCH somente quando houver mensagens na caixa selecionada. No POP3, após autenticar, utilize STAT, LIST, UIDL e RETR para uma mensagem existente. Encerre com QUIT, sem utilizar DELE.
 
-Na raiz do seu portfólio:
+Mantenha as seis mensagens nas respectivas INBOX e guarde suas anotações localmente: elas serão utilizadas na atividade da Aula 21.
 
-```bash
-git status
-git remote -v
-git add email/aula-20/
-git commit -m "Aula 20 - configuracao, homologacao e diagnostico"
-git push
-git status
-```
-
-Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.
+**Esta aula não possui entrega no Classroom 50.** Não é necessário criar um relatório, realizar commit ou enviar arquivos ao GitHub. A documentação da atividade integrada será entregue na Aula 21.

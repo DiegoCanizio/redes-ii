@@ -359,7 +359,7 @@ email/aula-21/
 └── README.md
 ```
 
-Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua a tabela de rastreamento das seis mensagens e referencie a Aula 20. Registre versão TLS, identidade e fluxo completo; nunca inclua chave privada. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua a tabela de rastreamento das seis mensagens e as evidências de preparação e homologação da Aula 20 no próprio relatório da Aula 21. Não há relatório ou commit separado para a Aula 20. Registre versão TLS, identidade e fluxo completo; nunca inclua chave privada. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
 
 Na raiz do seu portfólio:
 
