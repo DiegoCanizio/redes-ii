@@ -1,87 +1,63 @@
-# Aula 25 — Proxy explícito e filtragem de conteúdo com Squid
+# Aula 25 — Comissionamento e finalização dos portfólios
+**IFAC · 11/12/2026 · 150 minutos**
 
-**Tempo de referência:** 100 minutos · Redes de Computadores II · IFAC
+Hoje não há conteúdo novo. Seu objetivo é demonstrar que consegue operar a infraestrutura e deixar seu portfólio completo, não reconstruir o ambiente nem simular evidências.
 
-## 1. Pré-diagnóstico da rede
+| Tempo | Atividade |
+|---|---|
+| 1º (50 min) | Inventário, testes e identificação de pendências |
+| 2º (50 min) | Correções mínimas, documentação e organização |
+| 3º (50 min) | Conferência de evidências, commit/push e revisão |
 
-No servidor e no cliente, execute e registre:
+## 1. Matriz de aceite
+Use o domínio real. No servidor: hostname, ip -br addr, ip route, sudo ss -lntup, systemctl status de cada serviço, logs, validação de sintaxe. No cliente, confirme os resultados reais:
+| Serviço | Teste de referência | Evidência esperada |
+|---|---|---|
+| DHCP | ip -4 addr show dev lab0; resolvectl status lab0 | Endereço e DNS coerentes |
+| DNS | dig @192.168.50.10 DOMINIO SOA; dig +tcp; A/MX/PTR | Resposta adequada |
+| HTTP | curl --max-time 5 http://DOMINIO/ (use o nome configurado) | Status e conteúdo esperados |
+| FTP | teste de login/listagem/transferência da Aula 17 | Transferência confirmada |
+| SMTP | sessão STARTTLS e mensagem nova | Queue ID e entrega |
+| IMAPS/POP3S | OpenSSL com nome e CA verificados, leitura | TLS verificado e mensagem recuperada |
+| Firewall | nft -a list ruleset; nc 110/143/993/995 | Política e contadores coerentes |
+| Proxy | curl -x para os três destinos; access.log | 200/200/403 |
+| NAT (se aplicável) | rota e capturas da Aula 23 | Evidência ou demonstração registrada |
 
-```bash
-hostname
-ip -br addr
-ip route
-ip -4 addr show dev lab0
+Não apague filas, mensagens, regras ou configurações indiscriminadamente. Não capture payload de senha. Use os tutoriais anteriores para corrigir com evidência.
+
+## 2. Guia de diagnóstico para revisão
+```mermaid
+flowchart TD
+ A[Endereço e interface] --> B[Rota e nome]
+ B --> C[Porta e listener]
+ C --> D[Filtragem e contadores]
+ D --> E[Protocolo e configuração efetiva]
+ E --> F[Logs e evidência]
+ F --> G[Correção mínima]
+ G --> H[Reteste de todos os serviços afetados]
 ```
 
-No cliente:
+| Sintoma | Teste que ajuda a separar hipóteses |
+|---|---|
+| Nome não resolve | dig direto ao BIND versus resolução do sistema |
+| Porta não conecta | ss no servidor, nc e tcpdump no cliente/rede, nft counters |
+| SMTP aceita mas não entrega | Queue ID, postqueue -p, logs e postconf efetivo |
+| LOGIN OK, INBOX falha | doveconf -n, doveadm mailbox status, Maildir |
+| TLS falha | SAN, validade, fingerprint e confiança; não retire a verificação |
+| HTTP 403 no proxy | access.log, ACL e ordem de http_access |
+| Proxy responde 503 | DNS da origem, conectividade, logs |
 
-```bash
-ping -c 2 192.168.50.10
-resolvectl status lab0
-dig @192.168.50.10 empresa.test SOA
-```
+## 3. Conferência dos portfólios
+Confira entregas anteriores aplicáveis e a atividade integrada de e-mail da Aula 21. **A Aula 20 não possui entrega separada.** Consolide segurança em seguranca/aula-24/README.md. Não crie entregas retroativas para os blocos suprimidos. Indique pendências reais e não invente testes.
 
-Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
-
-## 2. Instalação e configuração
-Instale squid no servidor, se necessário. A origem simulada é 198.18.0.2:8000; se a rede externa não estiver disponível, utilize somente a origem local indicada em aula. No BIND, adicione A para educacao, noticias e jogos.empresa.test apontando para a origem autorizada; incremente o serial e valide a zona antes de reload.
-
-Faça backup de /etc/squid/squid.conf e configure política mínima para a origem simulada:
-```conf
-http_port 192.168.50.10:3128
-acl rede_lab src 192.168.50.0/24
-acl origem_sim dst 198.18.0.2/32
-acl porta_sim port 8000
-acl permitidos dstdomain educacao.empresa.test noticias.empresa.test
-acl CONNECT method CONNECT
-http_access deny CONNECT
-http_access allow rede_lab origem_sim porta_sim permitidos
-http_access deny all
-```
-Em origem local, substitua apenas o IP da origem autorizada pelo endereço indicado. Valide sudo squid -k parse e reinicie squid. Não permita relay/proxy aberto nem interceptação TLS.
-
-## 3. Testes e controle
-```bash
-curl --noproxy '' -x http://192.168.50.10:3128 http://educacao.empresa.test:8000/
-curl --noproxy '' -x http://192.168.50.10:3128 http://noticias.empresa.test:8000/
-curl --noproxy '' -x http://192.168.50.10:3128 http://jogos.empresa.test:8000/
-```
-Compare status e logs (sudo tail -n 30 /var/log/squid/access.log). Com ext0 disponível, crie uma tabela exclusiva inet rally_proxy e chain forward com prioridade -10, política accept; adicione regra iifname lab0 oifname ext0 ip daddr 198.18.0.2 tcp dport 8000 counter drop para bloquear o acesso direto, mantendo o proxy. Valide os dois caminhos. Não remova a proteção r2_guard. Na alternativa local, siga apenas os requisitos de ACL, sem encaminhamento.
-
-## 4. Testes e homologação
-
-Registre, para cada teste, o comando, resultado esperado e observado:
-
-- Squid escuta apenas lab0 e parse válido.
-- Dois domínios autorizados e um negado conforme política.
-- Logs confirmam respostas. Se ext0 disponível, acesso direto bloqueado e mediado permitido.
-
-Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
-
-## 5. Incidente controlado
-
-Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
-
-## 6. Portfólio e entrega — Classroom 50
-
-No seu repositório individual já associado ao Classroom 50, utilize:
-
-```text
-proxy/aula-25/
-└── README.md
-```
-
-Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua configuração sanitizada e comparação firewall/proxy. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
-
-Na raiz do seu portfólio:
-
+Na raiz do portfólio:
 ```bash
 git status
 git remote -v
-git add proxy/aula-25/
-git commit -m "Aula 25 - configuracao, homologacao e diagnostico"
-git push
-git status
+git diff
+git diff --cached
 ```
+Revise antes de adicionar; faça git add dos arquivos pertinentes, commit com mensagem clara e push. Confirme no GitHub Classroom 50. Não envie chaves, certificados privados, tokens ou senhas. Não há uma nova entrega autônoma da Aula 25.
 
-Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.
+## 4. Preparação para 15/12
+Revise o método sintoma–hipótese–teste–evidência–causa–correção–validação. Pratique explicar a diferença entre configuração, estado do serviço e resultado funcional. As regras específicas da avaliação serão comunicadas pelo professor; este roteiro não é o enunciado da prova.

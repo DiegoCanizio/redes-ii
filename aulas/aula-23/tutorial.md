@@ -1,74 +1,64 @@
-# Aula 23 — Troubleshooting de firewall e política local
+# Aula 23 — Firewall de borda, roteamento e NAT
+**IFAC · 10/12/2026 · 50 minutos**
 
-**Tempo de referência:** 70 minutos · Redes de Computadores II · IFAC
+## 1. Entenda a diferença
 
-## 1. Pré-diagnóstico da rede
+```mermaid
+flowchart LR
+ C["Cliente 192.168.50.x"] --> L["lab0: 192.168.50.10"]
+ L --> F["FORWARD no servidor"]
+ F --> N["POSTROUTING: SNAT / masquerade"]
+ N --> E["ext0: 198.18.0.1"]
+ E --> W["Origem isolada 198.18.0.2:8000"]
+```
 
-No servidor e no cliente, execute e registre:
+O firewall local protege o próprio servidor (INPUT). O firewall de borda controla pacotes que atravessam o roteador (FORWARD). NAT traduz endereços/portas: SNAT altera origem; DNAT altera destino; masquerade é uma forma de SNAT que usa o endereço da interface de saída. NAT não substitui filtragem. O encaminhamento IPv4 precisa estar habilitado e existir um caminho de ida e retorno.
 
+## 2. Selecione o cenário autorizado
+
+No servidor:
 ```bash
-hostname
 ip -br addr
 ip route
-ip -4 addr show dev lab0
+sudo nft list table inet r2_guard
+sysctl net.ipv4.ip_forward
 ```
+No cliente:
+```bash
+ip route get 198.18.0.2
+```
+
+**Cenário A:** somente após confirmação do professor de que ext0, origem simulada, proteção r2_guard e rota específica do cliente foram homologadas. Não use Internet real, host0 ou rota default. No servidor, confirme a origem:
+```bash
+curl --noproxy '*' --max-time 5 http://198.18.0.2:8000/
+```
+
+**Cenário B:** se ext0 ou proteção não estiverem disponíveis, acompanhe a demonstração ou a análise do diagrama. Não execute os comandos de alteração a seguir. Na Aula 24 usaremos uma origem Nginx local. Registre NAT como demonstração, não como teste realizado.
+
+## 3. Cenário A — habilitar encaminhamento e NAT
+
+Anote o valor anterior de net.ipv4.ip_forward. Não altere sem autorização. Verifique que rally_nat não existe; se já existir, não duplique.
+```bash
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo nft add table ip rally_nat
+sudo nft 'add chain ip rally_nat postrouting { type nat hook postrouting priority srcnat; policy accept; }'
+sudo nft add rule ip rally_nat postrouting oifname ext0 ip saddr 192.168.50.0/24 ip daddr 198.18.0.2 counter masquerade
+sudo nft list table ip rally_nat
+```
+Não remova r2_guard. Se sysctl falhar, pare e informe o professor.
 
 No cliente:
-
 ```bash
-ping -c 2 192.168.50.10
-resolvectl status lab0
-dig @192.168.50.10 empresa.test SOA
+curl --noproxy '*' --max-time 5 http://198.18.0.2:8000/
 ```
-
-Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
-
-## 2. Instalação e configuração
-Reutilize nftables, tcpdump, curl e netcat. No servidor, prepare uma pasta fictícia para uma aplicação de teste, sem dados pessoais:
+No servidor, em dois terminais:
 ```bash
-mkdir -p ~/rally-web23
-printf 'Servico de teste\n' > ~/rally-web23/index.html
-python3 -m http.server 8080 --bind 192.168.50.10 --directory ~/rally-web23
+sudo tcpdump -i lab0 -nn -c 10 'host 198.18.0.2 and tcp port 8000'
+sudo tcpdump -i ext0 -nn -c 10 'host 198.18.0.2 and tcp port 8000'
 ```
-Mantenha a aplicação em execução durante a prática. Em outro terminal, confira sudo ss -lntp e sudo nft list ruleset. Não modifique host0, política global ou tabelas de terceiros.
+Gere novas requisições. A origem observada na lab0 é o IP do cliente; na ext0 é 198.18.0.1. A regra NAT é consultada para novas conexões; contadores não representam necessariamente todos os pacotes. Preserve a topologia e NAT até a Aula 24, somente se homologados.
 
-## 3. Teste
-Cliente: nc -vz -w 3 192.168.50.10 8080; curl --max-time 5 http://192.168.50.10:8080/. Servidor: sudo tcpdump -ni lab0 -nn 'tcp port 8080'. Relacione listener, conectividade, resposta da aplicação e tráfego. Identifique contadores e handles com nft -a list ruleset. Só altere regras sob requisito explícito e com evidência.
+## 4. Fixação
+Explique por que o servidor pode alcançar a origem mesmo quando o cliente não consegue. Diferencie INPUT, FORWARD e POSTROUTING. Que evidência comprova a tradução de origem? O que seria necessário para um DNAT? Não configure DNAT nesta prática.
 
-## 4. Testes e homologação
-
-Registre, para cada teste, o comando, resultado esperado e observado:
-
-- Porta 8080 em LISTEN e aplicação acessível pelo cliente.
-- HTTP/DNS/SSH anteriores preservados.
-- Evidência de conexão TCP e resposta HTTP.
-
-Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
-
-## 5. Incidente controlado
-
-Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
-
-## 6. Portfólio e entrega — Classroom 50
-
-No seu repositório individual já associado ao Classroom 50, utilize:
-
-```text
-firewall/aula-23/
-└── README.md
-```
-
-Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**.  Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
-
-Na raiz do seu portfólio:
-
-```bash
-git status
-git remote -v
-git add firewall/aula-23/
-git commit -m "Aula 23 - configuracao, homologacao e diagnostico"
-git push
-git status
-```
-
-Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.
+Não há entrega separada. Guarde a evidência real ou o registro da demonstração para a Aula 24.

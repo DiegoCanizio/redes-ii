@@ -1,79 +1,160 @@
-# Aula 24 — Firewall de borda, encaminhamento e NAT
+# Aula 24 — Firewall de conteúdo e proxy Squid
+**IFAC · Redes de Computadores II · 10/12/2026 · 100 minutos**
 
-**Tempo de referência:** 80 minutos · Redes de Computadores II · IFAC
+## 1. Objetivos
+Implantar um proxy explícito restrito, aplicar ACLs por origem/destino, interpretar os códigos HTTP e logs, distinguir bloqueio de rede de bloqueio na aplicação. O exercício usa domínios fictícios e não depende de acesso à Internet.
 
-## 1. Pré-diagnóstico da rede
+```mermaid
+flowchart LR
+ C["Cliente"] -->|HTTP via proxy 3128| P{"Squid: ACL"}
+ P -->|permitido| W["Origem HTTP :8000"]
+ P -->|negado| X["HTTP 403"]
+ C -. "acesso direto" .-> W
+```
 
-No servidor e no cliente, execute e registre:
+Um proxy recebe a requisição e abre sua própria conexão à origem. Diferentemente do NAT, são conexões distintas. ACL define uma condição; http_access decide pela primeira regra aplicável. Uma regra pode exigir várias ACLs simultaneamente (AND). HTTPS normalmente usa CONNECT: sem interceptação TLS, não se conhece o caminho ou conteúdo criptografado. Nesta prática CONNECT é negado; não faça SSL Bump nem proxy aberto.
 
+## 2. Preparação (20 min)
+
+No servidor:
 ```bash
 hostname
 ip -br addr
-ip route
-ip -4 addr show dev lab0
+dominio=$(postconf -hx mydomain)
+echo "$dominio"
+sudo nft list table inet r2_politica
+command -v squid
 ```
+Instale squid se faltar (sudo apt-get install -y squid; se pacotes baixados, use --no-download). Verifique squid -v. Se faltar pacote ou houver erro dpkg, informe o professor, não apague arquivos do gerenciador de pacotes.
 
-No cliente:
+Escolha somente o cenário autorizado:
+| Cenário | IP da origem | Porta |
+|---|---|---|
+| A: rede externa homologada na Aula 23 | 198.18.0.2 | 8000 |
+| B: origem Nginx no próprio servidor | 192.168.50.10 | 8000 |
 
 ```bash
-ping -c 2 192.168.50.10
-resolvectl status lab0
-dig @192.168.50.10 empresa.test SOA
+origem=192.168.50.10  # cenário B; no A substitua por 198.18.0.2
 ```
 
-Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
-
-## 2. Instalação e configuração
-Trabalhe apenas se a rede externa simulada estiver disponível. Não crie namespaces, não mude host0 ou rota padrão. Confira ext0, rota específica no cliente e presença da proteção de encaminhamento. Se ext0 não existir, registre a atividade prática como não aplicável e acompanhe a demonstração.
-
-Topologia: cliente → lab0 do servidor 192.168.50.10 → ext0 198.18.0.1 → origem simulada 198.18.0.2:8000. No servidor, confira ip -br addr, sudo nft list table inet r2_guard e curl --max-time 5 http://198.18.0.2:8000/. Cliente: ip route get 198.18.0.2.
-
-Somente após liberação e confirmação da proteção, no servidor:
+**Somente cenário B:** no servidor, confira que a porta 8000 está livre (sudo ss -lntp). Se já houver origem autorizada, reutilize após testar; não sobrescreva. Crie /etc/nginx/conf.d/r2-origem.conf usando sudo nano:
+```nginx
+server {
+    listen 192.168.50.10:8000;
+    server_name _;
+    location / {
+        default_type text/plain;
+        return 200 "Origem de teste Redes II";
+    }
+}
+```
+Confira se o Nginx inclui conf.d/*.conf (sudo nginx -T; revise sem publicar segredos). Valide e recarregue:
 ```bash
-sudo sysctl -w net.ipv4.ip_forward=1
-sudo nft add table ip rally_nat
-sudo nft 'add chain ip rally_nat postrouting { type nat hook postrouting priority srcnat; policy accept; }'
-sudo nft add rule ip rally_nat postrouting oifname ext0 ip saddr 192.168.50.0/24 ip daddr 198.18.0.0/24 counter masquerade
+sudo nginx -t && sudo systemctl reload nginx
 ```
-Não remova r2_guard. Não encaminhe tráfego para host0 ou redes externas reais.
-
-## 3. Teste
-Cliente: curl --max-time 5 http://198.18.0.2:8000/. Em dois terminais no servidor, capture cabeçalhos com tcpdump -ni lab0 -nn 'host 198.18.0.2' e tcpdump -ni ext0 -nn 'host 198.18.0.2'. Observe o IP de origem antes/depois do NAT. Preserve a configuração homologada para a Aula 25.
-
-## 4. Testes e homologação
-
-Registre, para cada teste, o comando, resultado esperado e observado:
-
-- Rede externa isolada e rota específica.
-- Origem simulada acessível via NAT, com contadores e captura nas duas interfaces.
-- Serviços internos e gerenciamento preservados. Se cenário indisponível, registre a demonstração como tal.
-
-Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
-
-## 5. Incidente controlado
-
-Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
-
-## 6. Portfólio e entrega — Classroom 50
-
-No seu repositório individual já associado ao Classroom 50, utilize:
-
-```text
-firewall/aula-24/
-└── README.md
-```
-
-Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**.  Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
-
-Na raiz do seu portfólio:
-
+No servidor, em ambos os cenários:
 ```bash
-git status
-git remote -v
-git add firewall/aula-24/
-git commit -m "Aula 24 - configuracao, homologacao e diagnostico"
-git push
-git status
+curl --noproxy '*' --max-time 5 "http://$origem:8000/"
 ```
+Deve retornar HTTP funcional. No cenário B, este é um laboratório de ACL, não um teste de roteamento; o acesso direto à origem pode permanecer disponível. Não alegue que todo acesso passa pelo proxy.
 
-Confirme que o commit está disponível no repositório individual do Classroom 50. Não envie ao repositório público da disciplina.
+## 3. DNS para os destinos fictícios
+
+Localize a zona direta do domínio real já implantada na Aula 19:
+```bash
+sudo named-checkconf -z
+sudo grep -R -n 'zone ' /etc/bind --include='*.conf*'
+```
+Identifique o arquivo indicado pela declaração file da zona (caminhos relativos usam o diretório do BIND). Faça backup desse arquivo e edite-o, preservando SOA, MX e demais registros. Se zona dinâmica, consulte o professor antes de editar. Acrescente ou ajuste três registros A, sem duplicidades:
+```dns
+educacao    IN A    192.168.50.10
+noticias    IN A    192.168.50.10
+jogos       IN A    192.168.50.10
+```
+No cenário A use 198.18.0.2 nos três. Incremente o serial do SOA. Substitua CAMINHO_DA_ZONA pelo caminho real:
+```bash
+sudo named-checkzone "$dominio" CAMINHO_DA_ZONA
+sudo named-checkconf -z
+sudo rndc reload "$dominio"
+for nome in educacao noticias jogos; do
+    dig @192.168.50.10 "$nome.$dominio" A +short
+done
+```
+Cada nome deve retornar exclusivamente o IP da origem. Se não, corrija antes de configurar o proxy.
+
+## 4. Política de acesso (30 min)
+
+| Destino | Decisão |
+|---|---|
+| educacao.DOMINIO:8000 | Permitir |
+| noticias.DOMINIO:8000 | Permitir |
+| jogos.DOMINIO:8000 | Negar |
+| Outros destinos, portas, CONNECT | Negar |
+| Origem do cliente fora da rede lab | Negar |
+
+No servidor, faça backup da configuração anterior:
+```bash
+sudo cp -a /etc/squid/squid.conf "/etc/squid/squid.conf.aula24.$(date +%Y%m%d-%H%M%S).bak"
+```
+Para este laboratório isolado, usaremos configuração mínima integral, não uma política de produção. As variáveis dominio e origem devem estar definidas no mesmo terminal. Confira echo "$dominio $origem". Execute:
+```bash
+sudo tee /etc/squid/squid.conf >/dev/null <<EOF
+http_port 192.168.50.10:3128
+dns_nameservers 192.168.50.10
+acl rede_lab src 192.168.50.0/24
+acl origem_sim dst $origem/32
+acl porta_sim port 8000
+acl permitidos dstdomain educacao.$dominio noticias.$dominio
+acl CONNECT method CONNECT
+http_access deny CONNECT
+http_access allow rede_lab origem_sim porta_sim permitidos
+http_access deny all
+cache deny all
+EOF
+sudo squid -k parse && sudo systemctl restart squid
+sudo systemctl is-active squid
+sudo ss -lntp | grep ':3128'
+```
+O Squid consulta explicitamente o BIND do laboratório; não depende do resolvedor de gerenciamento. A ACL dst limita o endereço real; dstdomain limita os nomes; port restringe a porta. cache deny all facilita comparar requisições reais. Se parse falhar, não reinicie: revise a linha informada e, se necessário, restaure seu backup.
+
+## 5. Homologação (15 min)
+
+No cliente, defina o domínio real e teste explicitamente o proxy, sem interferência de variáveis NO_PROXY:
+```bash
+dominio=empresa.test  # ajuste
+for nome in educacao noticias jogos; do
+    echo "$nome:"
+    curl --noproxy '' -x http://192.168.50.10:3128 --max-time 8 \
+      -sS -o /dev/null -w '%{http_code}\n' "http://$nome.$dominio:8000/"
+done
+```
+Esperado: 200, 200, 403. 000 significa falha sem resposta HTTP; 503 indica problema de comunicação/resolução da origem. No servidor:
+```bash
+sudo tail -n 20 /var/log/squid/access.log
+sudo journalctl -u squid -n 30 --no-pager
+```
+Compare TCP_MISS/200 e TCP_DENIED/403 (rótulos podem variar). Teste IP direto pelo proxy: deve ser negado, pois não está na lista de nomes. Não teste destinos reais.
+
+**Somente cenário A:** depois de confirmar NAT, proxy e proteção r2_guard, bloqueie o acesso direto do cliente à origem (não o tráfego OUTPUT do Squid). Verifique antes que rally_proxy não existe:
+```bash
+sudo nft add table inet rally_proxy
+sudo nft 'add chain inet rally_proxy encaminhamento { type filter hook forward priority -10; policy accept; }'
+sudo nft add rule inet rally_proxy encaminhamento iifname lab0 oifname ext0 ip daddr 198.18.0.2 tcp dport 8000 counter drop
+```
+No cliente, curl --noproxy '*' --max-time 5 http://198.18.0.2:8000/ deve falhar; o teste mediado para educacao deve continuar em 200. Não remova r2_guard. No cenário B, apenas compare ACLs; não altere FORWARD.
+
+## 6. Chamado técnico (25 min)
+
+Após homologação e autorização, execute o [INC-024](Chamado%20T%C3%A9cnico%20INC-024.md). Preserve o requisito de proxy restrito; nunca resolva com http_access allow all. Utilize matriz de testes, logs, configuração efetiva e validação sintática antes de recarregar.
+
+## 7. Entrega integrada (finalizar na sexta-feira)
+No portfólio individual Classroom 50, use **seguranca/aula-24/README.md** (sem acento no caminho). Inclua:
+- Aula 22: matriz, política nftables e INC-022.
+- Aula 23: topologia, evidência NAT real ou demonstração identificada.
+- Aula 24: DNS, ACL, testes, logs e INC-024.
+- Para cada incidente: sintoma → hipótese → teste/evidência → causa → correção → validação.
+- Comparação firewall de pacotes × proxy e limitações de HTTPS.
+
+Anexe política e configurações sanitizadas se úteis. Não inclua segredos. Se um incidente não foi aplicado, indique isso. Na sexta, confira git status, git add seguranca/aula-24/, git commit -m "Seguranca integrada - aulas 22 a 24", git push e confirme o commit remoto.
+
+Referências: [Squid ACL](https://www.squid-cache.org/Doc/config/acl/) · [http_access](https://www.squid-cache.org/Doc/config/http_access/) · [dns_nameservers](https://www.squid-cache.org/Doc/config/dns_nameservers/).

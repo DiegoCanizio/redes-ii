@@ -80,21 +80,24 @@ Aqui não são publicados:
 - chaves privadas;
 - anotações exclusivas do professor.
 
-## Segundo bloco — Aulas 17 a 30
+## Segundo bloco — encerramento (Aulas 17 a 26)
 
-- [Aula 17 — FTP: modos ativo/passivo](aula-17/tutorial.md)
+- [Aula 17 — FTP ativo/passivo](aula-17/tutorial.md)
 - [Aula 18 — SMTP e Postfix](aula-18/tutorial.md)
 - [Aula 19 — Postfix, DNS e MX](aula-19/tutorial.md)
-- [Aula 20 — POP3 e IMAP4](aula-20/tutorial.md)
-- [Aula 21 — E-mail integrado e TLS](aula-21/tutorial.md)
-- [Aula 22 — Firewall local](aula-22/tutorial.md)
-- [Aula 23 — Troubleshooting de firewall](aula-23/tutorial.md)
-- [Aula 24 — Firewall de borda e NAT](aula-24/tutorial.md)
-- [Aula 25 — Proxy Squid](aula-25/tutorial.md)
-- [Aula 26 — Análise de pacotes com tcpdump](aula-26/tutorial.md)
-- [Aula 27 — Troubleshooting integrado](aula-27/tutorial.md)
-- [Aula 28 — Comissionamento](aula-28/tutorial.md)
-- [Aula 29 — Checkpoint](aula-29/tutorial.md)
-- [Aula 30 — Avaliação 2](aula-30/tutorial.md)
+- [Aula 20 — POP3 e IMAP4 (sem entrega)](aula-20/tutorial.md)
+- [Aula 21 — TLS e chamado integrado](aula-21/tutorial.md)
+- [Aula 22 — Firewall de pacotes e INC-022](aula-22/tutorial.md)
+- [Aula 23 — Firewall de borda e NAT](aula-23/tutorial.md)
+- [Aula 24 — Squid e INC-024](aula-24/tutorial.md)
+- [Aula 25 — Comissionamento e portfólio](aula-25/tutorial.md)
+- [Aula 26 — Avaliação](aula-26/tutorial.md)
 
-Cada aula prática segue o ciclo pré-diagnóstico, configuração, homologação, incidente e entrega no repositório individual Classroom 50.
+| Data | Tempos | Atividade |
+|---|---:|---|
+| 08/12 | 1 + 3 | Finalizar INC-020/021; Aula 22 |
+| 10/12 | 1 + 2 | Aulas 23 e 24 |
+| 11/12 | 3 | Aula 25 — finalizar repositórios |
+| 15/12 | 3 | Aula 26 — avaliação |
+
+Segurança: entrega única em seguranca/aula-24/README.md, finalizada em 11/12. Aulas 20, 22, 23 e 25 não exigem entregas independentes. Aulas 27–30 foram absorvidas ou substituídas; não são novas tarefas. 

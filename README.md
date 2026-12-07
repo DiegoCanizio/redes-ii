@@ -35,8 +35,7 @@ Ao longo da disciplina, serão trabalhados serviços e tecnologias relacionados 
 - firewall com `nftables`;
 - proxy e filtragem de conteúdo;
 - monitoramento e gerenciamento de redes;
-- SNMP;
-- Docker e Docker Compose;
+- SNMP e Docker/Compose (complementares, não previstos no encerramento de 2026);
 - integração e reconstrução de serviços.
 
 A disciplina possui forte componente prático. O objetivo não é apenas executar comandos, mas compreender **o que está acontecendo, como verificar se funcionou e como diagnosticar quando não funcionar**.
@@ -80,8 +79,8 @@ Cada estudante utiliza um servidor persistente srv-r2-sNN e cliente cli-r2-sNN. 
 
 ## Entregas no Classroom 50
 
-Use seu repositório individual já vinculado à turma, não este repositório público. Pré-diagnóstico → instalação e configuração → testes → homologação → incidente após liberação → relatório → commit e push. Inclua evidências, causa, correção e validação. Não versione senhas, tokens, chaves privadas ou capturas com credenciais. Confira o commit remoto após cada entrega.
+Use seu repositório individual já vinculado à turma, não este repositório público. Pré-diagnóstico → instalação e configuração → testes → homologação → incidente após liberação → relatório → commit e push. Inclua evidências, causa, correção e validação. Não versione senhas, tokens, chaves privadas ou capturas com credenciais. Confira o commit remoto após cada entrega. Nem toda aula tem entrega: consulte o calendário vigente no índice.
 
 ## Aulas
 
-[Consulte os tutoriais das Aulas 01 a 30](aulas/README.md).
+[Consulte os tutoriais das Aulas 01 a 26](aulas/README.md).
