@@ -274,17 +274,17 @@ O verify deve retornar OK. Se o nome não resolver, investigue DNS antes de pros
 ### 3.2. SMTP STARTTLS — porta 25
 
 ```bash
-openssl s_client -crlf -starttls smtp -connect "$mailhost:25" \
+openssl s_client -brief -nocommands -crlf -starttls smtp -connect "$mailhost:25" \
     -servername "$mailhost" -verify_hostname "$mailhost" \
     -verify_return_error -CAfile certificado-publico.crt
 ```
 
-Após verificar TLS, execute EHLO e os demais comandos SMTP, um por vez, aguardando as respostas. Envie uma nova mensagem de teste, com assunto distinto das seis originais. Encerre com QUIT.
+Após verificar TLS, confirme que se trata de SMTP (250 após STARTTLS), não IMAP (* OK Dovecot) ou POP3 (+OK). Execute EHLO e os demais comandos SMTP, um por vez, aguardando as respostas. Aguarde 354 antes de enviar cabeçalhos e corpo; aguarde 250 final antes de iniciar outra transação. Após envio bem-sucedido, recomece em MAIL FROM, sem repetir STARTTLS. QUIT encerra a sessão. Se receber 221, reconecte e confira se o envio anterior já foi entregue. Envie uma nova mensagem de teste, com assunto distinto das seis originais. Encerre com QUIT.
 
 ### 3.3. IMAPS — porta 993
 
 ```bash
-openssl s_client -crlf -connect "$mailhost:993" \
+openssl s_client -brief -nocommands -crlf -connect "$mailhost:993" \
     -servername "$mailhost" -verify_hostname "$mailhost" \
     -verify_return_error -CAfile certificado-publico.crt
 ```
@@ -304,7 +304,7 @@ Execute FETCH apenas se houver mensagens. Repita para Alice. Não registre senha
 ### 3.4. POP3S — porta 995
 
 ```bash
-openssl s_client -crlf -connect "$mailhost:995" \
+openssl s_client -brief -nocommands -crlf -connect "$mailhost:995" \
     -servername "$mailhost" -verify_hostname "$mailhost" \
     -verify_return_error -CAfile certificado-publico.crt
 ```
@@ -313,7 +313,7 @@ Após verificar TLS, utilize USER bob, PASS com a senha temporária, STAT, LIST,
 
 ### 3.5. Interpretar os resultados
 
-Nos três testes, espera-se Verify return code: 0 (ok) ou mensagem equivalente. Registre a versão TLS negociada. STARTTLS inicia no protocolo de aplicação e negocia TLS; IMAPS e POP3S negociam TLS desde o início.
+Nos três testes, espera-se Verification: OK e o nome correto do servidor (ou Verify return code: 0 (ok) na saída completa). A opção -quiet também pode ser usada na interação após homologar, mantendo -verify_return_error e -verify_hostname. Não publique PSK de retomada de sessão. Registre a versão TLS negociada. STARTTLS inicia no protocolo de aplicação e negocia TLS; IMAPS e POP3S negociam TLS desde o início.
 
 | Opção | Função |
 |---|---|
@@ -323,6 +323,8 @@ Nos três testes, espera-se Verify return code: 0 (ok) ou mensagem equivalente. 
 | -verify_return_error | Interrompe a conexão se a verificação falhar. |
 | -CAfile | Certificado confiável do laboratório. |
 | -crlf | Terminação de linha adequada aos protocolos. |
+| -nocommands | Não interpreta R, Q e outros caracteres como comandos internos do OpenSSL. |
+| -brief | Exibe resumo da negociação e verificação, evitando dados desnecessários da sessão. |
 
 | Erro | Investigar |
 |---|---|
