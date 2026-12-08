@@ -1,4 +1,4 @@
-# Aula 20 — POP3 e IMAP4 com Dovecot
+# Aula 20: POP3 e IMAP4 com Dovecot
 
 **Tempo de referência:** 150 minutos · Redes de Computadores II · IFAC
 
@@ -24,7 +24,7 @@ dig @192.168.50.10 empresa.test SOA  # ajuste ao domínio real
 Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
 ## 2. Instalação e configuração
-Garanta Postfix funcional, bob com senha temporária e ao menos uma mensagem no Maildir. Instale no servidor dovecot-core dovecot-imapd dovecot-pop3d tcpdump; no cliente netcat-openbsd, se faltar. Use `sudo apt-get install -y --no-download dovecot-core dovecot-imapd dovecot-pop3d` para aproveitar os pacotes já baixados. Verifique tcpdump separadamente. Confira `dovecot --version`. Faça backup de arquivos de configuração antes de editar. Preserve os blocos PAM/passdb/userdb da distribuição.
+Garanta Postfix funcional, bob com senha temporária e ao menos uma mensagem no Maildir. Instale no servidor dovecot-core dovecot-imapd dovecot-pop3d tcpdump. No cliente netcat-openbsd, se faltar. Use `sudo apt-get install -y --no-download dovecot-core dovecot-imapd dovecot-pop3d` para aproveitar os pacotes já baixados. Verifique tcpdump separadamente. Confira `dovecot --version`. Faça backup de arquivos de configuração antes de editar. Preserve os blocos PAM/passdb/userdb da distribuição.
 
 Para Dovecot 2.3, ajuste as opções existentes:
 ```conf
@@ -44,7 +44,7 @@ mail_inbox_path = ~/Maildir
 auth_allow_cleartext = yes
 auth_mechanisms = plain login
 ```
-**Atenção — Dovecot 2.4.2:** o arquivo `/etc/dovecot/dovecot.conf` inclui `conf.d/*.conf`. O arquivo `10-mail.conf` pode manter `mail_inbox_path = /var/mail/%{user}`, mesmo após alterar o driver e o caminho Maildir. Isso provocou `SERVERBUG` e `Permission denied` ao selecionar INBOX no ambiente de testes. Defina as três diretivas de armazenamento juntas, em local efetivo após os includes, sem eliminar os demais arquivos. Verifique a configuração efetiva:
+**Atenção: Dovecot 2.4.2:** o arquivo `/etc/dovecot/dovecot.conf` inclui `conf.d/*.conf`. O arquivo `10-mail.conf` pode manter `mail_inbox_path = /var/mail/%{user}`, mesmo após alterar o driver e o caminho Maildir. Isso provocou `SERVERBUG` e `Permission denied` ao selecionar INBOX no ambiente de testes. Defina as três diretivas de armazenamento juntas, em local efetivo após os includes, sem eliminar os demais arquivos. Verifique a configuração efetiva:
 
 ```bash
 sudo doveconf -n | grep -E 'mail_driver|mail_path|mail_inbox_path|mail_home'
@@ -53,10 +53,32 @@ sudo postconf home_mailbox
 
 Após validar e reiniciar o Dovecot, execute `sudo doveadm mailbox status -u bob messages INBOX` e repita para alice. Não altere permissões indiscriminadamente.
 
-Autenticação em claro é exclusivamente temporária na rede isolada. Se política ou configuração instalada não permitir, não reduza a segurança fora do laboratório. Valide sudo doveconf -n; reinicie dovecot somente se válido. Confira ss -lntp e logs.
+Autenticação em claro é exclusivamente temporária na rede isolada. Se política ou configuração instalada não permitir, não reduza a segurança fora do laboratório. Valide com `sudo doveconf -n`. Reinicie o Dovecot somente se a configuração for válida. Confira ss -lntp e logs.
 
 ## 3. Testes de protocolo
-Cliente IMAP: nc 192.168.50.10 143. Use a1 LOGIN bob SENHA_TEMPORARIA; a2 SELECT INBOX; a3 SEARCH ALL; a4 FETCH 1 BODY.PEEK[] (se existir mensagem 1); a5 FETCH 1:* (UID BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT MESSAGE-ID)]); a6 LOGOUT. POP3: nc 192.168.50.10 110; USER bob; PASS SENHA_TEMPORARIA; STAT; LIST; RETR 1; QUIT. Não use DELE. Não capture payload de autenticação nem registre senha. Compare o acesso à mesma mensagem; examine cabeçalhos TCP com `sudo tcpdump -i lab0 -nn 'tcp port 110 or tcp port 143'` (sem ponto final), em outro terminal, gerando tráfego no cliente. Não use -A ou -X.
+No cliente, abra uma sessão IMAP com `nc 192.168.50.10 143`. Digite cada comando separadamente e aguarde a resposta antes do seguinte. Substitua SENHA_TEMPORARIA pela senha de Bob. Execute FETCH 1 apenas se a mensagem existir.
+
+```text
+a1 LOGIN bob SENHA_TEMPORARIA
+a2 SELECT INBOX
+a3 SEARCH ALL
+a4 FETCH 1 BODY.PEEK[]
+a5 FETCH 1:* (UID BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT MESSAGE-ID)])
+a6 LOGOUT
+```
+
+Para POP3, abra outra sessão com `nc 192.168.50.10 110` e use os comandos abaixo, um por vez. Execute RETR 1 somente se houver mensagem 1.
+
+```text
+USER bob
+PASS SENHA_TEMPORARIA
+STAT
+LIST
+RETR 1
+QUIT
+```
+
+Não use DELE. Não capture o conteúdo da autenticação nem registre a senha. Compare o acesso à mesma mensagem. Em outro terminal, examine os cabeçalhos TCP com `sudo tcpdump -i lab0 -nn 'tcp port 110 or tcp port 143'` enquanto gera tráfego no cliente. Não use as opções -A ou -X.
 
 ## 4. Testes e homologação
 
@@ -68,7 +90,7 @@ Registre, para cada teste, o comando, resultado esperado e observado:
 
 Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-## 5. Atividade prática — preparação das mensagens para a Aula 21
+## 5. Atividade prática: preparação das mensagens para a Aula 21
 
 Agora que o Dovecot está funcionando, vamos utilizar o Postfix para enviar mensagens e os protocolos IMAP e POP3 para consultar as caixas postais de Alice e Bob.
 

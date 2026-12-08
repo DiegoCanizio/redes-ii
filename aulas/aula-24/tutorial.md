@@ -1,4 +1,4 @@
-# Aula 24 — Firewall de conteúdo e proxy Squid
+# Aula 24: Firewall de conteúdo e proxy Squid
 **IFAC · Redes de Computadores II · 10/12/2026 · 100 minutos**
 
 ## 1. Objetivos
@@ -12,7 +12,7 @@ flowchart LR
  C -. "acesso direto" .-> W
 ```
 
-Um proxy recebe a requisição e abre sua própria conexão à origem. Diferentemente do NAT, são conexões distintas. ACL define uma condição; http_access decide pela primeira regra aplicável. Uma regra pode exigir várias ACLs simultaneamente (AND). HTTPS normalmente usa CONNECT: sem interceptação TLS, não se conhece o caminho ou conteúdo criptografado. Nesta prática CONNECT é negado; não faça SSL Bump nem proxy aberto.
+Um proxy recebe a requisição e abre sua própria conexão à origem. Diferentemente do NAT, são conexões distintas. ACL define uma condição. Http_access decide pela primeira regra aplicável. Uma regra pode exigir várias ACLs simultaneamente (AND). HTTPS normalmente usa CONNECT: sem interceptação TLS, não se conhece o caminho ou conteúdo criptografado. Nesta prática CONNECT é negado. Não faça SSL Bump nem proxy aberto.
 
 ## 2. Preparação (20 min)
 
@@ -25,7 +25,7 @@ echo "$dominio"
 sudo nft list table inet r2_politica
 command -v squid
 ```
-Instale squid se faltar (sudo apt-get install -y squid; se pacotes baixados, use --no-download). Verifique squid -v. Se faltar pacote ou houver erro dpkg, informe o professor, não apague arquivos do gerenciador de pacotes.
+Se o Squid não estiver instalado, execute `sudo apt-get install -y squid`. Caso os pacotes já tenham sido baixados, use também a opção `--no-download`. Verifique squid -v. Se faltar pacote ou houver erro dpkg, informe o professor, não apague arquivos do gerenciador de pacotes.
 
 Escolha somente o cenário autorizado:
 | Cenário | IP da origem | Porta |
@@ -37,7 +37,7 @@ Escolha somente o cenário autorizado:
 origem=192.168.50.10  # cenário B; no A substitua por 198.18.0.2
 ```
 
-**Somente cenário B:** no servidor, confira que a porta 8000 está livre (sudo ss -lntp). Se já houver origem autorizada, reutilize após testar; não sobrescreva. Crie /etc/nginx/conf.d/r2-origem.conf usando sudo nano:
+**Somente cenário B:** no servidor, confira que a porta 8000 está livre (sudo ss -lntp). Se já houver origem autorizada, reutilize após testar. Não sobrescreva. Crie /etc/nginx/conf.d/r2-origem.conf usando sudo nano:
 ```nginx
 server {
     listen 192.168.50.10:8000;
@@ -48,7 +48,7 @@ server {
     }
 }
 ```
-Confira se o Nginx inclui conf.d/*.conf (sudo nginx -T; revise sem publicar segredos). Valide e recarregue:
+Use `sudo nginx -T` para verificar se o Nginx inclui conf.d/*.conf. Revise a configuração sem publicar informações sensíveis. Valide e recarregue:
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -56,7 +56,7 @@ No servidor, em ambos os cenários:
 ```bash
 curl --noproxy '*' --max-time 5 "http://$origem:8000/"
 ```
-Deve retornar HTTP funcional. No cenário B, este é um laboratório de ACL, não um teste de roteamento; o acesso direto à origem pode permanecer disponível. Não alegue que todo acesso passa pelo proxy.
+Deve retornar HTTP funcional. No cenário B, este é um laboratório de ACL, não um teste de roteamento. O acesso direto à origem pode permanecer disponível. Não alegue que todo acesso passa pelo proxy.
 
 ## 3. DNS para os destinos fictícios
 
@@ -115,7 +115,7 @@ sudo squid -k parse && sudo systemctl restart squid
 sudo systemctl is-active squid
 sudo ss -lntp | grep ':3128'
 ```
-O Squid consulta explicitamente o BIND do laboratório; não depende do resolvedor de gerenciamento. A ACL dst limita o endereço real; dstdomain limita os nomes; port restringe a porta. cache deny all facilita comparar requisições reais. Se parse falhar, não reinicie: revise a linha informada e, se necessário, restaure seu backup.
+O Squid consulta explicitamente o BIND do laboratório. Não depende do resolvedor de gerenciamento. A ACL `dst` limita o endereço real, `dstdomain` limita os nomes e `port` restringe a porta. cache deny all facilita comparar requisições reais. Se parse falhar, não reinicie: revise a linha informada e, se necessário, restaure seu backup.
 
 ## 5. Homologação (15 min)
 
@@ -141,11 +141,11 @@ sudo nft add table inet rally_proxy
 sudo nft 'add chain inet rally_proxy encaminhamento { type filter hook forward priority -10; policy accept; }'
 sudo nft add rule inet rally_proxy encaminhamento iifname lab0 oifname ext0 ip daddr 198.18.0.2 tcp dport 8000 counter drop
 ```
-No cliente, curl --noproxy '*' --max-time 5 http://198.18.0.2:8000/ deve falhar; o teste mediado para educacao deve continuar em 200. Não remova r2_guard. No cenário B, apenas compare ACLs; não altere FORWARD.
+No cliente, curl --noproxy '*' --max-time 5 http://198.18.0.2:8000/ deve falhar. O teste mediado para educacao deve continuar em 200. Não remova r2_guard. No cenário B, apenas compare ACLs. Não altere FORWARD.
 
 ## 6. Chamado técnico (25 min)
 
-Após homologação e autorização, execute o [INC-024](Chamado%20T%C3%A9cnico%20INC-024.md). Preserve o requisito de proxy restrito; nunca resolva com http_access allow all. Utilize matriz de testes, logs, configuração efetiva e validação sintática antes de recarregar.
+Após homologação e autorização, execute o [INC-024](Chamado%20T%C3%A9cnico%20INC-024.md). Preserve o requisito de proxy restrito. Nunca resolva com http_access allow all. Utilize matriz de testes, logs, configuração efetiva e validação sintática antes de recarregar.
 
 ## 7. Entrega integrada (finalizar na sexta-feira)
 No portfólio individual Classroom 50, use **seguranca/aula-24/README.md** (sem acento no caminho). Inclua:
@@ -155,6 +155,6 @@ No portfólio individual Classroom 50, use **seguranca/aula-24/README.md** (sem 
 - Para cada incidente: sintoma → hipótese → teste/evidência → causa → correção → validação.
 - Comparação firewall de pacotes × proxy e limitações de HTTPS.
 
-Anexe política e configurações sanitizadas se úteis. Não inclua segredos. Se um incidente não foi aplicado, indique isso. Na sexta, confira git status, git add seguranca/aula-24/, git commit -m "Seguranca integrada - aulas 22 a 24", git push e confirme o commit remoto.
+Anexe política e configurações sanitizadas se úteis. Não inclua segredos. Se um incidente não foi aplicado, indique isso. Na sexta, confira git status, git add seguranca/aula-24/, git commit -m "Seguranca integrada: aulas 22 a 24", git push e confirme o commit remoto.
 
 Referências: [Squid ACL](https://www.squid-cache.org/Doc/config/acl/) · [http_access](https://www.squid-cache.org/Doc/config/http_access/) · [dns_nameservers](https://www.squid-cache.org/Doc/config/dns_nameservers/).

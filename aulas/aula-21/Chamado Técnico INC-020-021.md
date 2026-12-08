@@ -1,12 +1,12 @@
 # Chamado Técnico INC-020/021
 ## Auditoria, segurança e recuperação do correio eletrônico
 
-**Disciplina:** Redes de Computadores II — IFAC  
+**Disciplina:** Redes de Computadores II: IFAC  
 **Aulas:** 20 e 21  
 **Prioridade:** Alta  
 **Setor:** Infraestrutura de Redes
 
-## 1. Preparação antes do incidente — Aula 20
+## 1. Preparação antes do incidente: Aula 20
 
 Envie uma única vez as seis mensagens fictícias, utilizando o domínio real do laboratório. Inclua From, To, Subject, Message-ID, linha em branco e corpo que identifique M01–M06. Substitua DOMINIO pelo domínio real, mantendo o restante do identificador.
 
@@ -68,6 +68,6 @@ Comprove:
 
 Não desabilite a verificação TLS, não envie credenciais por conexão não verificada, não habilite autenticação em claro como solução. Não exclua mensagens, não reinstale indiscriminadamente serviços, não substitua arquivos completos sem diagnóstico e não altere host0 ou outros ambientes. Não use POP3 DELE. Não registre senhas, tokens, chaves privadas ou dados de terceiros.
 
-## 7. Entrega — Classroom 50
+## 7. Entrega: Classroom 50
 
 Documente sintomas, hipóteses, testes, causas, intervenções e homologação, incluindo a tabela das seis mensagens. Consolide as evidências da preparação da Aula 20 e o relatório integrado exclusivamente em `email/aula-21/README.md`. A Aula 20 não possui entrega nem commit separado. Faça commit e push no portfólio individual. Se não aplicado, registre a situação sem inventar resultados.

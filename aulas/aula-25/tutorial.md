@@ -1,4 +1,4 @@
-# Aula 25 — Comissionamento e finalização dos portfólios
+# Aula 25: Comissionamento e finalização dos portfólios
 **IFAC · 11/12/2026 · 150 minutos**
 
 Hoje não há conteúdo novo. Seu objetivo é demonstrar que consegue operar a infraestrutura e deixar seu portfólio completo, não reconstruir o ambiente nem simular evidências.
@@ -13,14 +13,14 @@ Hoje não há conteúdo novo. Seu objetivo é demonstrar que consegue operar a i
 Use o domínio real. No servidor: hostname, ip -br addr, ip route, sudo ss -lntup, systemctl status de cada serviço, logs, validação de sintaxe. No cliente, confirme os resultados reais:
 | Serviço | Teste de referência | Evidência esperada |
 |---|---|---|
-| DHCP | ip -4 addr show dev lab0; resolvectl status lab0 | Endereço e DNS coerentes |
-| DNS | dig @192.168.50.10 DOMINIO SOA; dig +tcp; A/MX/PTR | Resposta adequada |
+| DHCP | `ip -4 addr show dev lab0` e `resolvectl status lab0` | Endereço e DNS coerentes |
+| DNS | `dig @192.168.50.10 DOMINIO SOA`, consultas com `+tcp` e registros A, MX e PTR | Resposta adequada |
 | HTTP | curl --max-time 5 http://DOMINIO/ (use o nome configurado) | Status e conteúdo esperados |
 | FTP | teste de login/listagem/transferência da Aula 17 | Transferência confirmada |
 | SMTP | sessão STARTTLS e mensagem nova | Queue ID e entrega |
 | IMAPS/POP3S | OpenSSL com nome e CA verificados, leitura | TLS verificado e mensagem recuperada |
-| Firewall | nft -a list ruleset; nc 110/143/993/995 | Política e contadores coerentes |
-| Proxy | curl -x para os três destinos; access.log | 200/200/403 |
+| Firewall | `nft -a list ruleset` e testes com `nc` nas portas 110, 143, 993 e 995 | Política e contadores coerentes |
+| Proxy | `curl -x` para os três destinos e consulta ao access.log | 200/200/403 |
 | NAT (se aplicável) | rota e capturas da Aula 23 | Evidência ou demonstração registrada |
 
 Não apague filas, mensagens, regras ou configurações indiscriminadamente. Não capture payload de senha. Use os tutoriais anteriores para corrigir com evidência.
@@ -43,7 +43,7 @@ flowchart TD
 | Porta não conecta | ss no servidor, nc e tcpdump no cliente/rede, nft counters |
 | SMTP aceita mas não entrega | Queue ID, postqueue -p, logs e postconf efetivo |
 | LOGIN OK, INBOX falha | doveconf -n, doveadm mailbox status, Maildir |
-| TLS falha | SAN, validade, fingerprint e confiança; não retire a verificação |
+| TLS falha | SAN, validade, fingerprint e confiança. Não retire a verificação |
 | HTTP 403 no proxy | access.log, ACL e ordem de http_access |
 | Proxy responde 503 | DNS da origem, conectividade, logs |
 
@@ -57,7 +57,7 @@ git remote -v
 git diff
 git diff --cached
 ```
-Revise antes de adicionar; faça git add dos arquivos pertinentes, commit com mensagem clara e push. Confirme no GitHub Classroom 50. Não envie chaves, certificados privados, tokens ou senhas. Não há uma nova entrega autônoma da Aula 25.
+Revise antes de adicionar. Faça git add dos arquivos pertinentes, commit com mensagem clara e push. Confirme no GitHub Classroom 50. Não envie chaves, certificados privados, tokens ou senhas. Não há uma nova entrega autônoma da Aula 25.
 
 ## 4. Preparação para 15/12
-Revise o método sintoma–hipótese–teste–evidência–causa–correção–validação. Pratique explicar a diferença entre configuração, estado do serviço e resultado funcional. As regras específicas da avaliação serão comunicadas pelo professor; este roteiro não é o enunciado da prova.
+Revise o método diagnóstico por etapas: sintoma, hipótese, teste, evidência, causa, correção e validação. Pratique explicar a diferença entre configuração, estado do serviço e resultado funcional. As regras específicas da avaliação serão comunicadas pelo professor. Este roteiro não é o enunciado da prova.

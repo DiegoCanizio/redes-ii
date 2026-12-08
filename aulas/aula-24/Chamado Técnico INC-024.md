@@ -1,4 +1,4 @@
-# Chamado Técnico INC-024 — Política de navegação inconsistente
+# Chamado Técnico INC-024: Política de navegação inconsistente
 **Prioridade alta · Infraestrutura · Aula 24**
 
 Após manutenção, usuários relatam que a política de navegação não corresponde ao regulamento da empresa. Investigue a causa, recupere as permissões corretas e demonstre que o proxy continua restrito.
@@ -12,7 +12,7 @@ Após manutenção, usuários relatam que a política de navegação não corres
 
 1. Confirme DNS, conectividade até o proxy, serviço em escuta e disponibilidade da origem.
 2. Teste os três destinos explicitamente via proxy e compare com os logs. Diferencie timeout, erro de conexão e resposta HTTP 403.
-3. Examine a política e a ordem das ACLs; identifique a causa com evidência antes de alterar.
+3. Examine a política e a ordem das ACLs. Identifique a causa com evidência antes de alterar.
 4. Faça a correção mínima, valide squid -k parse e recarregue/reinicie apenas o Squid. Repita a matriz.
 5. No cenário A, comprove que o acesso direto continua bloqueado e o mediado permitido. No B, registre a limitação de topologia.
 

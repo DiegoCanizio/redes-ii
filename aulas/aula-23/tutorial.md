@@ -1,4 +1,4 @@
-# Aula 23 — Firewall de borda, roteamento e NAT
+# Aula 23: Firewall de borda, roteamento e NAT
 
 **IFAC · Redes de Computadores II · 10/12/2026 · 1 tempo (50 minutos)**
 
@@ -40,7 +40,7 @@ flowchart LR
 |---|---|---|
 | Cliente, lab0 | 192.168.50.x via DHCP | Aulas anteriores |
 | Servidor, lab0 | 192.168.50.10/24 | Aulas anteriores |
-| Servidor, host0 | Rede administrativa / SSH | Professor; não alterar |
+| Servidor, host0 | Rede administrativa / SSH | Professor (não alterar) |
 | Servidor, ext0 | 198.18.0.1/24 | Professor |
 | Origem HTTP externa | 198.18.0.2:8000 | Professor |
 | Rota do cliente para 198.18.0.0/24 | Via 192.168.50.10, dev lab0 | Professor |
@@ -62,13 +62,13 @@ A origem HTTP está em um namespace de rede separado, sem rota padrão e sem rot
 | masquerade | Forma de SNAT que usa o endereço da interface de saída |
 | POSTROUTING | Etapa após a decisão de roteamento, onde faremos o SNAT |
 
-NAT não é sinônimo de firewall. O roteamento seleciona o caminho; o firewall decide quais fluxos podem passar; o NAT traduz endereços. Para funcionar, uma conexão precisa de um caminho de ida e de retorno.
+NAT não é sinônimo de firewall. O roteamento seleciona o caminho e o firewall decide quais fluxos podem passar. O NAT, por sua vez, traduz endereços. Para funcionar, uma conexão precisa de um caminho de ida e de retorno.
 
 ## 3. Confira o ambiente antes de começar (somente leitura)
 
 Use dois terminais distintos: **SERVIDOR** e **CLIENTE**. Substitua NN pelo identificador do seu ambiente ao se conectar.
 
-### 3.1 — SERVIDOR
+### 3.1: SERVIDOR
 
 ```bash
 hostname
@@ -90,9 +90,9 @@ Procure lab0 com 192.168.50.10/24 e ext0 com 198.18.0.1/24. A rota padrão por h
 
 A preparação feita pelo professor deixa o valor em 0, mesmo que o valor anterior ao provisionamento fosse 1. Anote o valor que você encontrou **agora**, antes de modificar qualquer coisa. Se for 1, informe o professor: o ambiente pode já estar parcialmente configurado. Não force o retorno a 0 sozinho.
 
-### 3.2 — O que é a tabela r2_guard?
+### 3.2: O que é a tabela r2_guard?
 
-A tabela abaixo foi criada pelo professor junto com a rede externa; ela não é uma atividade pendente da Aula 22.
+A tabela abaixo foi criada pelo professor junto com a rede externa. Ela não é uma atividade pendente da Aula 22.
 
 ```nft
 table inet r2_guard {
@@ -118,11 +118,11 @@ flowchart TD
 - A primeira regra permite encaminhar pacotes da rede interna para a externa simulada.
 - A segunda permite o retorno de conexões já estabelecidas ou relacionadas.
 - A política drop descarta os demais encaminhamentos, inclusive novas conexões vindas da rede externa e tráfego roteado para host0.
-- Essa chain não trata diretamente INPUT e OUTPUT; o acesso administrativo ao próprio servidor e seus serviços locais não é o alvo dessas regras.
+- Essa chain não trata diretamente INPUT e OUTPUT. O acesso administrativo ao próprio servidor e seus serviços locais não é o alvo dessas regras.
 
 **Não remova, edite ou recrie r2_guard.** Habilitar ip_forward sem essa proteção pode permitir encaminhamentos indesejados. Não execute nft flush ruleset ou iptables -F. A tabela é uma proteção administrativa, não uma garantia contra alterações deliberadas por quem possui privilégios de root.
 
-### 3.3 — CLIENTE
+### 3.3: CLIENTE
 
 ```bash
 hostname
@@ -138,13 +138,13 @@ Exemplo de resultado (o IP do cliente pode variar):
 
 A rota foi inserida pelo professor. Ela se aplica à rede externa simulada, não é uma nova rota padrão.
 
-### 3.4 — Escolha do cenário
+### 3.4: Escolha do cenário
 
-**Cenário A — prática:** somente prossiga quando o professor autorizar e você confirmar ext0, rota específica, r2_guard com as regras previstas, ip_forward = 0 e ausência de configuração NAT anterior. Se faltar algum componente ou houver divergência, solicite auxílio.
+**Cenário A (prática):** somente prossiga quando o professor autorizar e você confirmar ext0, rota específica, r2_guard com as regras previstas, ip_forward = 0 e ausência de configuração NAT anterior. Se faltar algum componente ou houver divergência, solicite auxílio.
 
-**Cenário B — demonstração:** se sua infraestrutura não estiver disponível, acompanhe os três testes demonstrados pelo professor. Não execute sysctl ou comandos nft de alteração. Registre a atividade como demonstração. Na Aula 24, poderá usar a origem HTTP local do Nginx conforme orientação.
+**Cenário B (demonstração):** se sua infraestrutura não estiver disponível, acompanhe os três testes demonstrados pelo professor. Não execute sysctl ou comandos nft de alteração. Registre a atividade como demonstração. Na Aula 24, poderá usar a origem HTTP local do Nginx conforme orientação.
 
-## 4. Experimento A — sem encaminhamento e sem NAT
+## 4. Experimento A: sem encaminhamento e sem NAT
 
 **SERVIDOR:**
 ```bash
@@ -172,7 +172,7 @@ flowchart LR
  R -->|"Acesso originado no servidor funciona"| E
 ```
 
-## 5. Experimento B — habilite o encaminhamento, ainda sem NAT
+## 5. Experimento B: habilite o encaminhamento, ainda sem NAT
 
 **SERVIDOR:** confirme novamente a proteção e verifique se a tabela NAT da aula já existe.
 ```bash
@@ -204,7 +204,7 @@ flowchart LR
  E -. "Sem rota de retorno para 192.168.50.0/24" .-> C
 ```
 
-## 6. Experimento C — configure o NAT
+## 6. Experimento C: configure o NAT
 
 **SERVIDOR:** crie um arquivo de configuração chamado ~/rally_nat.nft utilizando nano. Copie o conteúdo completo:
 
@@ -252,12 +252,12 @@ O destino responde para 198.18.0.1, na sua própria rede. O mecanismo de rastrea
 
 Uma página funcionando não demonstra por si só que houve tradução. Vamos observar a origem dos pacotes antes e depois do NAT.
 
-**SERVIDOR — terminal 1:**
+**SERVIDOR (terminal 1):**
 ```bash
 sudo timeout 20 tcpdump -ni lab0 -c 8 'host 198.18.0.2 and tcp port 8000'
 ```
 
-**SERVIDOR — terminal 2:**
+**SERVIDOR (terminal 2):**
 ```bash
 sudo timeout 20 tcpdump -ni ext0 -c 8 'host 198.18.0.2 and tcp port 8000'
 ```
@@ -267,7 +267,7 @@ Com as duas capturas iniciadas, execute imediatamente no **CLIENTE**:
 curl --noproxy '*' --max-time 5 -fsS http://198.18.0.2:8000/
 ```
 
-Se necessário, repita as capturas e a requisição. Elas encerram após oito pacotes ou 20 segundos; Ctrl+C também encerra. Não utilize opções de exibição de payload.
+Se necessário, repita as capturas e a requisição. Elas encerram após oito pacotes ou 20 segundos. Ctrl+C também encerra. Não utilize opções de exibição de payload.
 
 Exemplo simplificado de pacotes de ida (portas de origem ilustrativas):
 
@@ -284,7 +284,7 @@ sudo nft list table ip rally_nat
 sudo nft list table inet r2_guard
 ```
 
-Os contadores ajudam a identificar regras atingidas. Em uma chain NAT, a regra é avaliada para o primeiro pacote de uma nova conexão; não espere que o contador represente todos os pacotes do fluxo.
+Os contadores ajudam a identificar regras atingidas. Em uma chain NAT, a regra é avaliada para o primeiro pacote de uma nova conexão. Não espere que o contador represente todos os pacotes do fluxo.
 
 ## 8. Homologação e diagnóstico
 
@@ -317,4 +317,4 @@ Responda com suas próprias palavras:
 
 **Preserve a rede externa, ip_forward = 1, r2_guard e rally_nat após homologar.** Na Aula 24, compararemos o acesso direto por NAT com o acesso mediado pelo Squid. Não reinicie o container, não altere a rota padrão e não remova a infraestrutura criada pelo professor. Se precisar voltar ao estado inicial, peça orientação.
 
-Não há entrega separada da Aula 23. Guarde a matriz, as capturas de cabeçalhos e seu arquivo rally_nat.nft para integrar em **seguranca/aula-24/README.md**, na sexta-feira. Se acompanhou demonstração, identifique-a como tal; não invente resultados.
+Não há entrega separada da Aula 23. Guarde a matriz, as capturas de cabeçalhos e seu arquivo rally_nat.nft para integrar em **seguranca/aula-24/README.md**, na sexta-feira. Se acompanhou demonstração, identifique-a como tal. Não invente resultados.

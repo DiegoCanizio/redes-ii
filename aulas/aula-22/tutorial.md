@@ -1,4 +1,4 @@
-# Aula 22 — Firewall de pacotes e troubleshooting
+# Aula 22: Firewall de pacotes e troubleshooting
 **IFAC · Redes de Computadores II · 08/12/2026 · 150 min (após INC-020/021)**
 
 > **Objetivo:** proteger os serviços que você já implantou, sem perder acesso ao servidor, e demonstrar por evidências a diferença entre serviço parado e pacote bloqueado.
@@ -23,11 +23,11 @@ flowchart LR
  C -.-> R["FORWARD: destino em outra rede"]
 ```
 
-Um firewall de pacotes decide com base em endereços, protocolos, portas, interfaces e estados. Não conhece o assunto de um e-mail nem a URL completa de uma sessão HTTPS. INPUT é tráfego destinado ao próprio servidor; OUTPUT é tráfego originado nele; FORWARD é tráfego roteado entre redes. A porta de destino de uma solicitação TCP não é a mesma porta de origem do cliente.
+Um firewall de pacotes decide com base em endereços, protocolos, portas, interfaces e estados. Não conhece o assunto de um e-mail nem a URL completa de uma sessão HTTPS. INPUT corresponde ao tráfego destinado ao próprio servidor. OUTPUT corresponde ao tráfego originado nele, enquanto FORWARD trata do tráfego roteado entre redes. A porta de destino de uma solicitação TCP não é a mesma porta de origem do cliente.
 
 | Conceito | Significado |
 |---|---|
-| accept | Permite a passagem nesta chain; outra base chain ainda pode bloquear |
+| accept | Permite a passagem nesta chain. Outra base chain ainda pode bloquear |
 | drop | Descarta sem resposta |
 | reject | Recusa com resposta explícita |
 | counter | Conta pacotes e bytes que alcançam a regra |
@@ -35,7 +35,7 @@ Um firewall de pacotes decide com base em endereços, protocolos, portas, interf
 | policy | Decisão padrão ao final da base chain |
 | handle | Identificador de uma regra para alteração seletiva |
 
-iptables é a interface tradicional; nftables é a tecnologia principal da prática. iptables pode usar backend nft (veja a versão). Não implemente duas políticas concorrentes.
+iptables é a interface tradicional. Nftables é a tecnologia principal da prática. iptables pode usar backend nft (veja a versão). Não implemente duas políticas concorrentes.
 
 ## 2. Antes de tocar no firewall
 
@@ -55,7 +55,7 @@ echo "$dominio"
 command -v nft
 command -v tcpdump
 ```
-Se nftables/tcpdump faltarem, solicite confirmação de disponibilidade dos pacotes; instale somente o necessário com sudo apt-get install -y nftables tcpdump (use --no-download se previamente baixados). iptables é opcional para comparação.
+Se nftables/tcpdump faltarem, solicite confirmação de disponibilidade dos pacotes. Instale somente o necessário com sudo apt-get install -y nftables tcpdump (use --no-download se previamente baixados). iptables é opcional para comparação.
 ```bash
 sudo nft list ruleset
 iptables --version
@@ -73,7 +73,7 @@ nc -vz -w 3 192.168.50.10 25
 nc -vz -w 3 192.168.50.10 993
 nc -vz -w 3 192.168.50.10 995
 ```
-Anote os resultados. HTTP deve responder com o status habitual do seu site. DNS TCP e UDP devem responder; portas TCP devem aceitar conexão. nc só comprova conectividade TCP, não autenticação ou TLS. Se um serviço falhar antes de qualquer regra, diagnostique primeiro. Encerre sessões de teste do e-mail.
+Anote os resultados. HTTP deve responder com o status habitual do seu site. DNS TCP e UDP devem responder. Portas TCP devem aceitar conexão. nc só comprova conectividade TCP, não autenticação ou TLS. Se um serviço falhar antes de qualquer regra, diagnostique primeiro. Encerre sessões de teste do e-mail.
 
 ## 3. Experimento conhecido: bloquear HTTP
 
@@ -84,23 +84,23 @@ sudo nft 'add chain inet r2_experimento entrada { type filter hook input priorit
 sudo nft add rule inet r2_experimento entrada iifname lab0 ip daddr 192.168.50.10 tcp dport 80 counter drop
 sudo nft -a list table inet r2_experimento
 ```
-Repita curl pelo cliente. Espera-se timeout; DNS e SSH devem permanecer funcionais. No servidor, ss ainda mostra Nginx em escuta. Repita nft -a list table e compare o contador.
+Repita curl pelo cliente. Espera-se timeout. DNS e SSH devem permanecer funcionais. No servidor, ss ainda mostra Nginx em escuta. Repita nft -a list table e compare o contador.
 
 Em outro terminal do servidor, faça uma captura curta (Ctrl+C para encerrar):
 ```bash
 sudo tcpdump -i lab0 -nn -c 12 'tcp port 80'
 ```
-Gere a tentativa pelo cliente. SYN repetido sem SYN-ACK é compatível com descarte; não prova sozinho onde ocorreu. Compare contador e listener. Não capture credenciais.
+Gere a tentativa pelo cliente. SYN repetido sem SYN-ACK é compatível com descarte. Não prova sozinho onde ocorreu. Compare contador e listener. Não capture credenciais.
 
 Restaure somente o experimento:
 ```bash
 sudo nft delete table inet r2_experimento
 ```
-Repita curl; deve retornar ao baseline.
+Repita curl. Deve retornar ao baseline.
 
 ## 4. Política de acesso do laboratório
 
-A política abaixo é **deliberadamente incremental**, IPv4, aplicada somente a lab0 e ao servidor, sem mudar a política global. Permite manter FTP ativo/passivo e DHCP sem adivinhar a faixa de portas de dados. A regra final conta os demais fluxos sem bloqueá-los; não é um firewall de produção com deny-by-default. Para uma política de produção seria necessário inventariar todos os serviços, portas passivas e IPv6.
+A política abaixo é **deliberadamente incremental**, IPv4, aplicada somente a lab0 e ao servidor, sem mudar a política global. Permite manter FTP ativo/passivo e DHCP sem adivinhar a faixa de portas de dados. A regra final conta os demais fluxos sem bloqueá-los. Não é um firewall de produção com deny-by-default. Para uma política de produção seria necessário inventariar todos os serviços, portas passivas e IPv6.
 
 | Requisito | Política |
 |---|---|
@@ -141,7 +141,7 @@ Se já existir, não acrescente regras duplicadas: revise e, se necessário, sub
 
 ## 5. Homologação pelo cliente
 
-Repita todos os testes da seção 2; compare com:
+Repita todos os testes da seção 2. Compare com:
 | Teste | Esperado |
 |---|---|
 | dig UDP e dig +tcp | Resposta SOA |
@@ -155,7 +155,7 @@ Repita todos os testes da seção 2; compare com:
 nc -vz -w 3 192.168.50.10 110
 nc -vz -w 3 192.168.50.10 143
 ```
-Valide pelo menos uma sessão protegida conforme a Aula 21 (certificado e nome verificados); não envie senha em claro. No servidor, confira os contadores. Não confunda porta bloqueada com serviço parado. A política deve permanecer ativa para a próxima aula.
+Valide pelo menos uma sessão protegida conforme a Aula 21 (certificado e nome verificados). Não envie senha em claro. No servidor, confira os contadores. Não confunda porta bloqueada com serviço parado. A política deve permanecer ativa para a próxima aula.
 
 ## 6. Chamado técnico
 
@@ -164,9 +164,9 @@ Após homologação e autorização do professor, execute o [INC-022](Chamado%20
 flowchart LR
  A[Sintoma] --> B[Hipótese] --> C[Teste] --> D[Evidência] --> E[Causa] --> F[Correção mínima] --> G[Validação]
 ```
-Não apague tabelas de outras atividades. Utilize nft -a list ruleset para observar handles e counters; para remover uma regra identificada, a sintaxe é sudo nft delete rule FAMILIA TABELA CHAIN handle NUMERO (substitua pelos valores reais). Registre evidência antes de alterar. Se houver dúvida, não execute comandos destrutivos.
+Não apague tabelas de outras atividades. Utilize nft -a list ruleset para observar handles e counters. Para remover uma regra identificada, a sintaxe é sudo nft delete rule FAMILIA TABELA CHAIN handle NUMERO (substitua pelos valores reais). Registre evidência antes de alterar. Se houver dúvida, não execute comandos destrutivos.
 
 ## 7. Entrega
 Guarde as evidências e o arquivo de política localmente. A entrega de segurança será única na Aula 24, em seguranca/aula-24/README.md. Não é necessário um commit separado desta aula. Não registre senhas, chaves privadas ou capturas sensíveis.
 
-Referências: [nftables — chains](https://wiki.nftables.org/wiki-nftables/index.php/Configuring_chains) · [gestão de regras](https://wiki.nftables.org/wiki-nftables/index.php/Simple_rule_management).
+Referências: [nftables: chains](https://wiki.nftables.org/wiki-nftables/index.php/Configuring_chains) · [gestão de regras](https://wiki.nftables.org/wiki-nftables/index.php/Simple_rule_management).

@@ -1,4 +1,4 @@
-# Aula 21 — Sistema de e-mail integrado e TLS
+# Aula 21: Sistema de e-mail integrado e TLS
 
 **Tempo de referência:** 75 minutos · Redes de Computadores II · IFAC
 
@@ -23,13 +23,13 @@ dig @192.168.50.10 empresa.test SOA  # ajuste ao domínio real
 
 Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
-## 2. Configuração do TLS — no servidor
+## 2. Configuração do TLS: no servidor
 
 ### 2.1. Entenda o objetivo
 
 Até a Aula 20, usamos SMTP, IMAP e POP3 em texto claro na rede isolada. Agora distinguiremos três propriedades: **criptografia** (proteção do tráfego), **identidade** (nome correto do servidor) e **confiança** (certificado aceito pelo cliente).
 
-Um certificado contém a chave pública, a identidade e a validade. A chave privada permanece no servidor. O SAN (Subject Alternative Name) indica os nomes DNS válidos; o fingerprint permite identificar o certificado. Usaremos um certificado autoassinado didático, adequado ao domínio .test, sem depender de uma autoridade certificadora pública. A confiança será estabelecida explicitamente pelo cliente, após conferir o fingerprint.
+Um certificado contém a chave pública, a identidade e a validade. A chave privada permanece no servidor. O SAN (Subject Alternative Name) indica os nomes DNS válidos. O fingerprint permite identificar o certificado. Usaremos um certificado autoassinado didático, adequado ao domínio .test, sem depender de uma autoridade certificadora pública. A confiança será estabelecida explicitamente pelo cliente, após conferir o fingerprint.
 
 ### 2.2. Verificar a instalação e o armazenamento
 
@@ -56,7 +56,7 @@ dig @192.168.50.10 "$dominio" MX +short
 dig @192.168.50.10 "$mailhost" A +short
 ```
 
-No ambiente padrão, espera-se empresa.test e mail.empresa.test; o MX indica mail.empresa.test e o A retorna 192.168.50.10. Se o domínio for empresa24.test ou outro domínio autorizado, utilize o nome efetivo em todos os passos. Não associe o domínio à numeração do container. As variáveis devem ser redefinidas se abrir outro terminal.
+No ambiente padrão, espera-se empresa.test e mail.empresa.test. O MX indica mail.empresa.test e o A retorna 192.168.50.10. Se o domínio for empresa24.test ou outro domínio autorizado, utilize o nome efetivo em todos os passos. Não associe o domínio à numeração do container. As variáveis devem ser redefinidas se abrir outro terminal.
 
 ### 2.4. Verificar os certificados existentes
 
@@ -76,7 +76,7 @@ smtpd_tls_cert_file = /etc/ssl/certs/ssl-cert-snakeoil.pem
 smtpd_tls_key_file = /etc/ssl/private/ssl-cert-snakeoil.key
 ```
 
-O Postfix utiliza os arquivos padrão snakeoil; não os exclua. A existência de um certificado não comprova que seu nome DNS é adequado. Se existir, inspecione o certificado padrão:
+O Postfix utiliza os arquivos padrão snakeoil. Não os exclua. A existência de um certificado não comprova que seu nome DNS é adequado. Se existir, inspecione o certificado padrão:
 
 ```bash
 sudo openssl x509 -in /etc/ssl/certs/ssl-cert-snakeoil.pem -noout -subject -issuer -dates -ext subjectAltName
@@ -108,7 +108,7 @@ sudo openssl x509 -in /etc/ssl/certs/rally-mail.crt -noout -pubkey | sha256sum
 sudo openssl pkey -in /etc/ssl/private/rally-mail.key -pubout | sha256sum
 ```
 
-Confira o SAN DNS:mail.DOMINIO, as datas notBefore e notAfter e o retorno OK do verify. Os dois hashes de chave pública devem coincidir, e os comandos devem concluir sem erro. O verify utiliza o próprio certificado autoassinado como confiável neste laboratório; isso não implica confiança pública. Não prossiga com um par inválido.
+Confira o SAN DNS:mail.DOMINIO, as datas notBefore e notAfter e o retorno OK do verify. Os dois hashes de chave pública devem coincidir, e os comandos devem concluir sem erro. O verify utiliza o próprio certificado autoassinado como confiável neste laboratório. Isso não implica confiança pública. Não prossiga com um par inválido.
 
 ### 2.6. Gerar o certificado didático
 
@@ -135,7 +135,7 @@ fi
 |---|---|
 | -x509 | Gerar certificado autoassinado. |
 | -newkey rsa:2048 | Criar chave RSA de 2048 bits. |
-| -nodes | Não proteger a chave com senha de arquivo; permite inicialização automática. |
+| -nodes | Não proteger a chave com senha de arquivo. Permite inicialização automática. |
 | -sha256 | Algoritmo de assinatura. |
 | -days 30 | Validade didática de 30 dias. |
 | -subj | Definir o CN. |
@@ -144,7 +144,7 @@ fi
 
 Os sinais + exibidos durante a geração são normais. Repita as verificações da seção 2.5 e confira proprietário root e permissões antes de continuar. Não compartilhe a chave privada nem sobrescreva os certificados padrão.
 
-### 2.7. Configurar o Postfix — SMTP STARTTLS
+### 2.7. Configurar o Postfix: SMTP STARTTLS
 
 Faça backup e altere somente as diretivas TLS:
 
@@ -159,9 +159,9 @@ sudo postconf smtpd_tls_cert_file smtpd_tls_key_file smtpd_tls_security_level
 
 O valor may oferece STARTTLS na porta 25, sem obrigar todos os servidores SMTP a negociar TLS. Nesta aula, utilize sempre STARTTLS verificado. Não altere relay, mydestination, Maildir ou mapas de transporte. Se a validação falhar, investigue os logs antes de avançar.
 
-### 2.8. Configurar o Dovecot — IMAPS e POP3S
+### 2.8. Configurar o Dovecot: IMAPS e POP3S
 
-**Passo 1 — Confirme a versão:**
+**Passo 1: confirme a versão.**
 
 ```bash
 dovecot --version
@@ -169,7 +169,7 @@ dovecot --version
 
 No servidor de testes foi identificada a versão 2.4.2. Portanto, use o bloco 2.4 como referência principal.
 
-**Passo 2 — Faça backup e abra o arquivo:**
+**Passo 2: faça backup e abra o arquivo.**
 
 ```bash
 sudo cp -a /etc/dovecot/dovecot.conf "/etc/dovecot/dovecot.conf.aula21.$(date +%Y%m%d-%H%M%S).bak"
@@ -178,7 +178,7 @@ sudo nano /etc/dovecot/dovecot.conf
 
 O dovecot.conf inclui os arquivos de conf.d/. Não apague esses includes nem os cabeçalhos de versão. Preserve protocolos, interfaces, autenticação e armazenamento configurados na Aula 20. Altere as diretivas TLS existentes no bloco efetivo ou defina-as no final do arquivo, depois dos includes, no escopo global. Não mantenha valores contraditórios no mesmo bloco.
 
-**Passo 3 — Dovecot 2.4.x (configuração principal):**
+**Passo 3: configure o Dovecot 2.4.x.**
 
 ```conf
 ssl = required
@@ -198,7 +198,7 @@ Na configuração anterior, auth_allow_cleartext estava definido como yes. Alter
 
 Os mecanismos PLAIN e LOGIN podem continuar disponíveis dentro de uma sessão TLS verificada.
 
-**Alternativa — somente se a versão instalada for 2.3.x:**
+**Alternativa: somente se a versão instalada for 2.3.x:**
 
 ```conf
 ssl = required
@@ -209,7 +209,7 @@ disable_plaintext_auth = yes
 
 Na versão 2.3 o sinal < antes do caminho é obrigatório: manda ler o conteúdo do arquivo. Na versão 2.4 os nomes das diretivas e a sintaxe mudaram. Não aplique os dois blocos.
 
-**Passo 4 — Salve e valide:**
+**Passo 4: salve e valide.**
 
 No nano, pressione Ctrl+O, Enter e Ctrl+X. Depois:
 
@@ -226,9 +226,9 @@ sudo ss -lntp
 sudo journalctl -u dovecot -n 30 --no-pager
 ```
 
-Verifique a escuta nas portas 993 (IMAPS) e 995 (POP3S), restrita à lab0 e loopback. As portas 143 e 110 podem permanecer disponíveis para STARTTLS, mas a autenticação desprotegida não é permitida. Se faltar listener, investigue os arquivos de serviços e protocolos; não altere host0.
+Verifique a escuta nas portas 993 (IMAPS) e 995 (POP3S), restrita à lab0 e loopback. As portas 143 e 110 podem permanecer disponíveis para STARTTLS, mas a autenticação desprotegida não é permitida. Se faltar listener, investigue os arquivos de serviços e protocolos. Não altere host0.
 
-Referências: [Dovecot 2.4 — SSL/TLS](https://doc.dovecot.org/2.4.2/core/config/ssl.html) e [Dovecot 2.3 — SSL/TLS](https://doc.dovecot.org/2.3/configuration_manual/dovecot_ssl_configuration/).
+Referências: [Dovecot 2.4: SSL/TLS](https://doc.dovecot.org/2.4.2/core/config/ssl.html) e [Dovecot 2.3: SSL/TLS](https://doc.dovecot.org/2.3/configuration_manual/dovecot_ssl_configuration/).
 
 ### 2.9. Transferir o certificado público ao cliente
 
@@ -244,7 +244,7 @@ No cliente, se o SSH já estiver disponível pela lab0, use a conta autorizada d
 scp USUARIO@192.168.50.10:/etc/ssl/certs/rally-mail.crt ~/certificado-publico.crt
 ```
 
-Se SCP não estiver disponível, não altere a rede. No servidor execute cat /etc/ssl/certs/rally-mail.crt; copie o bloco PEM inteiro, incluindo BEGIN CERTIFICATE e END CERTIFICATE, e cole em nano ~/certificado-publico.crt no cliente. Salve o arquivo. **Nunca copie a chave privada.**
+Se SCP não estiver disponível, não altere a rede. No servidor, execute `cat /etc/ssl/certs/rally-mail.crt`. Copie o bloco PEM inteiro, incluindo BEGIN CERTIFICATE e END CERTIFICATE, e cole no arquivo aberto com `nano ~/certificado-publico.crt` no cliente. Salve o arquivo. **Nunca copie a chave privada.**
 
 No cliente:
 
@@ -254,9 +254,9 @@ openssl x509 -in certificado-publico.crt -noout -fingerprint -sha256
 openssl x509 -in certificado-publico.crt -noout -subject -dates -ext subjectAltName
 ```
 
-O fingerprint deve ser idêntico ao exibido no terminal confiável do servidor. Se divergir, não confie no arquivo. Não é necessário alterar o armazenamento global de certificados do cliente; utilizaremos -CAfile.
+O fingerprint deve ser idêntico ao exibido no terminal confiável do servidor. Se divergir, não confie no arquivo. Não é necessário alterar o armazenamento global de certificados do cliente. Utilizaremos -CAfile.
 
-## 3. Validação integrada — no cliente
+## 3. Validação integrada: no cliente
 
 ### 3.1. Preparação
 
@@ -271,7 +271,7 @@ openssl verify -purpose sslserver -verify_hostname "$mailhost" -CAfile certifica
 
 O verify deve retornar OK. Se o nome não resolver, investigue DNS antes de prosseguir.
 
-### 3.2. SMTP STARTTLS — porta 25
+### 3.2. SMTP STARTTLS: porta 25
 
 ```bash
 openssl s_client -brief -nocommands -crlf -starttls smtp -connect "$mailhost:25" \
@@ -279,9 +279,9 @@ openssl s_client -brief -nocommands -crlf -starttls smtp -connect "$mailhost:25"
     -verify_return_error -CAfile certificado-publico.crt
 ```
 
-Após verificar TLS, confirme que se trata de SMTP (250 após STARTTLS), não IMAP (* OK Dovecot) ou POP3 (+OK). Execute EHLO e os demais comandos SMTP, um por vez, aguardando as respostas. Aguarde 354 antes de enviar cabeçalhos e corpo; aguarde 250 final antes de iniciar outra transação. Após envio bem-sucedido, recomece em MAIL FROM, sem repetir STARTTLS. QUIT encerra a sessão. Se receber 221, reconecte e confira se o envio anterior já foi entregue. Envie uma nova mensagem de teste, com assunto distinto das seis originais. Encerre com QUIT.
+Após verificar TLS, confirme que se trata de SMTP (250 após STARTTLS), não IMAP (* OK Dovecot) ou POP3 (+OK). Execute EHLO e os demais comandos SMTP, um por vez, aguardando as respostas. Aguarde 354 antes de enviar cabeçalhos e corpo. Aguarde 250 final antes de iniciar outra transação. Após envio bem-sucedido, recomece em MAIL FROM, sem repetir STARTTLS. QUIT encerra a sessão. Se receber 221, reconecte e confira se o envio anterior já foi entregue. Envie uma nova mensagem de teste, com assunto distinto das seis originais. Encerre com QUIT.
 
-### 3.3. IMAPS — porta 993
+### 3.3. IMAPS: porta 993
 
 ```bash
 openssl s_client -brief -nocommands -crlf -connect "$mailhost:993" \
@@ -301,7 +301,7 @@ a5 LOGOUT
 
 Execute FETCH apenas se houver mensagens. Repita para Alice. Não registre senhas.
 
-### 3.4. POP3S — porta 995
+### 3.4. POP3S: porta 995
 
 ```bash
 openssl s_client -brief -nocommands -crlf -connect "$mailhost:995" \
@@ -313,7 +313,7 @@ Após verificar TLS, utilize USER bob, PASS com a senha temporária, STAT, LIST,
 
 ### 3.5. Interpretar os resultados
 
-Nos três testes, espera-se Verification: OK e o nome correto do servidor (ou Verify return code: 0 (ok) na saída completa). A opção -quiet também pode ser usada na interação após homologar, mantendo -verify_return_error e -verify_hostname. Não publique PSK de retomada de sessão. Registre a versão TLS negociada. STARTTLS inicia no protocolo de aplicação e negocia TLS; IMAPS e POP3S negociam TLS desde o início.
+Nos três testes, espera-se Verification: OK e o nome correto do servidor (ou Verify return code: 0 (ok) na saída completa). A opção -quiet também pode ser usada na interação após homologar, mantendo -verify_return_error e -verify_hostname. Não publique PSK de retomada de sessão. Registre a versão TLS negociada. STARTTLS inicia no protocolo de aplicação e negocia TLS. IMAPS e POP3S negociam TLS desde o início.
 
 | Opção | Função |
 |---|---|
@@ -344,15 +344,15 @@ Registre, para cada teste, o comando, resultado esperado e observado:
 
 - DNS, MX, SMTP e Maildir funcionais.
 - Certificado confiável e nome verificado no SMTP/IMAPS/POP3S.
-- Leitura por IMAP e POP3 protegidos; autenticação em claro não permitida. Seis mensagens originais confirmadas.
+- Leitura por IMAP e POP3 protegidos. Autenticação em claro não permitida. Seis mensagens originais confirmadas.
 
 Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homologação tiver sido confirmada. Não inicie a próxima etapa por conta própria.
 
-## 5. Incidente integrado — INC-020/021
+## 5. Incidente integrado: INC-020/021
 
 Após homologar ambas as aulas, aguarde autorização do professor para executar o [Chamado Técnico INC-020/021](Chamado%20T%C3%A9cnico%20INC-020-021.md). Preserve as mensagens originais e os requisitos de segurança. Não provoque falhas por conta própria.
 
-## 6. Portfólio e entrega — Classroom 50
+## 6. Portfólio e entrega: Classroom 50
 
 No seu repositório individual já associado ao Classroom 50, utilize:
 
@@ -361,7 +361,7 @@ email/aula-21/
 └── README.md
 ```
 
-Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua a tabela de rastreamento das seis mensagens e as evidências de preparação e homologação da Aula 20 no próprio relatório da Aula 21. Não há relatório ou commit separado para a Aula 20. Registre versão TLS, identidade e fluxo completo; nunca inclua chave privada. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
+Inclua pré-diagnóstico, instalação/configuração (ou confirmação do estado anterior), resultados de homologação e o relatório do incidente: **Sintoma → Hipótese → Testes e evidências → Causa → Correção → Validação**. Inclua a tabela de rastreamento das seis mensagens e as evidências de preparação e homologação da Aula 20 no próprio relatório da Aula 21. Não há relatório ou commit separado para a Aula 20. Registre versão TLS, identidade e fluxo completo. Nunca inclua chave privada. Não inclua senhas, tokens, chaves privadas, dados de terceiros ou capturas com credenciais. Se não houve incidente por falta de tempo, registre que não foi aplicado, sem inventar resultados.
 
 Na raiz do seu portfólio:
 
