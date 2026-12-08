@@ -1,8 +1,8 @@
-# Aula 12 — HTTP por dentro
+# Aula 12: HTTP por dentro
 
 **Data:** 05/11/2026
 
-**Duração:** 30 minutos — bloco HTTP do encontro de 150 minutos
+**Duração:** 30 minutos: bloco HTTP do encontro de 150 minutos
 
 ## Organização do encontro
 
@@ -34,7 +34,7 @@ sudo apt update
 sudo apt install -y curl
 ```
 
-As etapas opcionais 5 e 6 usam também `netcat-openbsd` no cliente e `tcpdump` no servidor; instale-os quando essas atividades forem realizadas.
+As etapas opcionais 5 e 6 usam também `netcat-openbsd` no cliente e `tcpdump` no servidor. Instale-os quando essas atividades forem realizadas.
 
 ## 1. Crie uma página
 
@@ -146,8 +146,8 @@ Explique a diferença entre resposta `404` e falha de conexão.
 
 Registre em `web/aula-12/`:
 
-- requisição observada;
-- resposta e status;
-- papel do cabeçalho `Host`;
-- diferença entre 200, 404 e serviço indisponível;
+- requisição observada.
+- resposta e status.
+- papel do cabeçalho `Host`.
+- diferença entre 200, 404 e serviço indisponível.
 - o que ficou legível na captura.

@@ -1,4 +1,4 @@
-# Aula 13 — Nginx, virtual host, DNS e logs
+# Aula 13: Nginx, virtual host, DNS e logs
 
 **Data:** 05/11 e 17/11/2026
 
@@ -169,10 +169,10 @@ Sintoma → Hipótese → Teste → Evidência → Causa → Correção → Vali
 
 Registre em `web/aula-13/`:
 
-- configuração do virtual host;
-- papel do `Host`;
-- diferença entre teste com `--resolve` e teste integrado;
-- evidências de log;
+- configuração do virtual host.
+- papel do `Host`.
+- diferença entre teste com `--resolve` e teste integrado.
+- evidências de log.
 - incidente diagnosticado.
 
 ### Marco HTTP/Nginx

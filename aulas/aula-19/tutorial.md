@@ -1,4 +1,4 @@
-# Aula 19 — Postfix, DNS e registros MX
+# Aula 19: Postfix, DNS e registros MX
 
 **Tempo de referência:** 125 minutos · Redes de Computadores II · IFAC
 
@@ -24,7 +24,7 @@ dig @192.168.50.10 empresa.test SOA
 Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por DHCP, conectividade e resolução DNS. Se algum requisito anterior estiver indisponível, diagnostique antes de instalar ou alterar serviços. Não altere host0, a porta interna 22 do SSH ou a rota padrão.
 
 ## 2. Instalação e configuração
-Reutilize BIND e Postfix. Confirme serviço, zona e arquivos efetivos com named-checkconf, systemctl e postconf. Instale dnsutils no cliente se faltar. Faça backup do arquivo da zona empresa.test (confirme caminho no BIND; normalmente /etc/bind/db.empresa.test). Edite a zona existente:
+Reutilize BIND e Postfix. Confirme serviço, zona e arquivos efetivos com named-checkconf, systemctl e postconf. Instale dnsutils no cliente se faltar. Faça backup do arquivo da zona empresa.test (confirme o caminho no BIND, normalmente /etc/bind/db.empresa.test). Edite a zona existente:
 ```dns
 mail    IN A  192.168.50.10
 @       IN MX 10 mail.empresa.test.
@@ -56,7 +56,7 @@ Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homol
 
 Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-## 6. Portfólio e entrega — Classroom 50
+## 6. Portfólio e entrega: Classroom 50
 
 No seu repositório individual já associado ao Classroom 50, utilize:
 

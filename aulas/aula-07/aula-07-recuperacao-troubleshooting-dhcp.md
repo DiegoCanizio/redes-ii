@@ -1,4 +1,4 @@
-# Aula 07 — Recuperação e Troubleshooting do DHCP
+# Aula 07: Recuperação e Troubleshooting do DHCP
 
 > **Objetivo:** colocar servidor e cliente em um estado conhecido e funcional antes de continuar a configuração DHCP.
 >
@@ -445,7 +445,7 @@ active
 
 # 5. Identifique seu caso
 
-## Caso A — o arquivo ainda contém `Address=192.168.50.20/24`
+## Caso A: o arquivo ainda contém `Address=192.168.50.20/24`
 
 O cliente ainda está configurado estaticamente.
 
@@ -501,7 +501,7 @@ ip -4 -br addr show lab0
 
 ---
 
-## Caso B — o arquivo contém `DHCP=ipv4`, mas só aparece `.20`
+## Caso B: o arquivo contém `DHCP=ipv4`, mas só aparece `.20`
 
 **Não remova `.20`.** Ele ainda mantém seu acesso SSH.
 
@@ -584,7 +584,7 @@ nenhum DHCPDISCOVER
 
 ---
 
-## Caso C — aparecem `.20` e um endereço DHCP
+## Caso C: aparecem `.20` e um endereço DHCP
 
 Exemplo:
 
@@ -623,7 +623,7 @@ ssh SEU_USUARIO@IP_DHCP
 
 ---
 
-## Caso D — existe apenas um endereço entre `.100` e `.150`
+## Caso D: existe apenas um endereço entre `.100` e `.150`
 
 Exemplo:
 
@@ -639,7 +639,7 @@ Siga para a validação final.
 
 ---
 
-## Caso E — `DHCP=ipv4`, mas `lab0` está sem IPv4
+## Caso E: `DHCP=ipv4`, mas `lab0` está sem IPv4
 
 No cliente:
 

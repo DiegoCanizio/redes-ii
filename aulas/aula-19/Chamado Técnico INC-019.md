@@ -1,8 +1,8 @@
 # Chamado Técnico INC-019
 ## Auditoria e recuperação do sistema de correio eletrônico
 
-**Disciplina:** Redes de Computadores II — IFAC  
-**Aula:** 19 — Postfix, DNS e registros MX  
+**Disciplina:** Redes de Computadores II: IFAC  
+**Aula:** 19: Postfix, DNS e registros MX  
 **Prioridade:** Alta  
 **Setor responsável:** Infraestrutura de Redes
 

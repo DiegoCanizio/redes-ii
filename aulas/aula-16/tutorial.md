@@ -1,4 +1,4 @@
-# Aula 16 — FTP: serviço, autenticação e transferência
+# Aula 16: FTP: serviço, autenticação e transferência
 
 **Bloco de referência:** 100 minutos
 
@@ -6,13 +6,13 @@
 
 Ao final desta aula, você deverá conseguir:
 
-- explicar a função do FTP;
-- identificar o canal de controle em TCP/21;
-- instalar e configurar o `vsftpd`;
-- restringir o serviço ao usuário de laboratório;
-- autenticar com usuário local;
-- realizar listagem, download e upload;
-- validar serviço, porta, autenticação, permissões e transferência;
+- explicar a função do FTP.
+- identificar o canal de controle em TCP/21.
+- instalar e configurar o `vsftpd`.
+- restringir o serviço ao usuário de laboratório.
+- autenticar com usuário local.
+- realizar listagem, download e upload.
+- validar serviço, porta, autenticação, permissões e transferência.
 - utilizar logs e cliente FTP como ferramentas de diagnóstico.
 
 A rede de laboratório permanece:

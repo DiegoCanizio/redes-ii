@@ -1,4 +1,4 @@
-# Aula 15 — Avaliação 1
+# Aula 15: Avaliação 1
 
 **Data:** 26/11/2026
 

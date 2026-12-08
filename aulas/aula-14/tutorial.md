@@ -1,4 +1,4 @@
-# Aula 14 — Laboratório integrado e checkpoint
+# Aula 14: Laboratório integrado e checkpoint
 
 **Data:** 24/11/2026
 
@@ -36,10 +36,10 @@ Nginx responde
 
 Você pode consultar:
 
-- seus próprios arquivos;
-- seu portfólio;
-- materiais desta disciplina;
-- `man`;
+- seus próprios arquivos.
+- seu portfólio.
+- materiais desta disciplina.
+- `man`.
 - `--help`.
 
 O professor não indicará imediatamente qual arquivo deve ser alterado.

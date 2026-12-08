@@ -1,4 +1,4 @@
-# Aula 15 — Avaliação 1
+# Aula 15: Avaliação 1
 
 **Data prevista:** 26/11/2026
 
@@ -12,16 +12,16 @@ As orientações específicas, critérios e regras da avaliação serão disponi
 
 A avaliação considerará competências construídas ao longo das aulas anteriores, incluindo:
 
-- administração básica em Linux;
-- interfaces e endereçamento IPv4;
-- Netplan;
-- SSH;
-- troubleshooting;
-- leitura de serviços, portas e logs;
-- DHCP;
-- DNS;
-- HTTP/Nginx;
-- integração entre serviços;
+- administração básica em Linux.
+- interfaces e endereçamento IPv4.
+- Netplan.
+- SSH.
+- troubleshooting.
+- leitura de serviços, portas e logs.
+- DHCP.
+- DNS.
+- HTTP/Nginx.
+- integração entre serviços.
 - documentação e validação técnica.
 
 > A avaliação não será um novo tutorial passo a passo. O objetivo é demonstrar capacidade de interpretar, diagnosticar, corrigir e validar um ambiente de rede.

@@ -1,4 +1,4 @@
-# Aula 17 — FTP: modos ativo/passivo, canais de dados e troubleshooting
+# Aula 17: FTP: modos ativo/passivo, canais de dados e troubleshooting
 
 **Tempo de referência:** 100 minutos · Redes de Computadores II · IFAC
 
@@ -25,7 +25,7 @@ Confirme o IP do servidor (192.168.50.10/24), endereço do cliente recebido por 
 
 ## 2. Instalação e configuração
 
-Reutilize o vsftpd da Aula 16. Não recrie a raiz FTP nem o usuário. Confira ferramentas: no servidor, vsftpd e tcpdump; no cliente, lftp e netcat-openbsd. Instale apenas o que faltar (sudo apt install). Se o cliente não tiver acesso ao APT, solicite auxílio.
+Reutilize o vsftpd da Aula 16. Não recrie a raiz FTP nem o usuário. Confira ferramentas: no servidor, vsftpd e tcpdump. No cliente, lftp e netcat-openbsd. Instale apenas o que faltar (sudo apt install). Se o cliente não tiver acesso ao APT, solicite auxílio.
 
 Servidor:
 ```bash
@@ -34,7 +34,7 @@ sudo ss -lntp | grep ':21'
 sudo grep -E '^(listen_address|local_root|pasv_enable|pasv_address|pasv_min_port|pasv_max_port)=' /etc/vsftpd.conf
 ls -ld /srv/ftp/ftpuser /srv/ftp/ftpuser/arquivos
 ```
-A raiz permanece sob controle de root; arquivos é a área de trabalho de ftpuser. A faixa passiva da Aula 16 é 40000–40010. Valide a configuração anterior; se houver divergência, recupere apenas o requisito necessário da Aula 16.
+A raiz permanece sob controle de root. O diretório arquivos é a área de trabalho de ftpuser. A faixa passiva da Aula 16 é 40000 a 40010. Valide a configuração anterior. Se houver divergência, recupere apenas o requisito necessário da Aula 16.
 
 ## 3. Prática: controle e dados
 
@@ -53,7 +53,7 @@ set ftp:passive-mode true
 bye
 ```
 
-Em outro terminal no servidor, sudo tcpdump -ni lab0 -nn 'tcp port 21 or portrange 40000-40010'. Para modo ativo, capture TCP entre cliente e servidor em lab0, sem payload. Identifique quem inicia o canal de dados em cada modo e explique por que TCP/21 sozinho não comprova transferência. Não grave credenciais. Se houver tempo, compare com SFTP/SCP sobre SSH (porta 22) utilizando apenas a conta de laboratório autorizada; não altere SSH nem a estrutura FTP.
+Em outro terminal no servidor, sudo tcpdump -ni lab0 -nn 'tcp port 21 or portrange 40000-40010'. Para modo ativo, capture TCP entre cliente e servidor em lab0, sem payload. Identifique quem inicia o canal de dados em cada modo e explique por que TCP/21 sozinho não comprova transferência. Não grave credenciais. Se houver tempo, compare com SFTP/SCP sobre SSH (porta 22) utilizando apenas a conta de laboratório autorizada. Não altere SSH nem a estrutura FTP.
 
 Ferramentas: ss, systemctl, journalctl -u vsftpd, lftp, namei -l, id, tcpdump e log de transferências.
 
@@ -72,7 +72,7 @@ Só avance quando todos os requisitos aplicáveis estiverem funcionais e a homol
 
 Após a homologação, aguarde o professor inserir o incidente e apresentar o sintoma ou estado esperado. Não provoque a falha, não restaure backups indiscriminadamente e não reinicie o ambiente. Investigue utilizando os comandos de diagnóstico já aprendidos. Registre evidências antes de alterar qualquer configuração. Faça a correção mínima e repita os testes de homologação, verificando também os demais serviços.
 
-## 6. Portfólio e entrega — Classroom 50
+## 6. Portfólio e entrega: Classroom 50
 
 No seu repositório individual já associado ao Classroom 50, utilize:
 
