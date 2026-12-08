@@ -1,8 +1,8 @@
-# Aula 02 — Linux básico, comandos de rede e primeiro script Bash
+# Aula 02: Linux básico, comandos de rede e primeiro script Bash
 
 **Data:** 06/10/2026  
 **Duração realizada:** 100 minutos  
-**Situação:** aula realizada — roteiro consolidado posteriormente.
+**Situação:** aula realizada. O roteiro foi consolidado posteriormente.
 
 > Este roteiro registra o conteúdo efetivamente trabalhado. O material complementar de Linux está disponível na pasta `materiais/`.
 
@@ -12,12 +12,12 @@
 
 Neste encontro foram exercitados:
 
-- navegação básica no terminal Linux;
-- execução de comandos;
-- comandos básicos de diagnóstico de rede;
-- uso de `echo`;
-- criação de um script Bash simples;
-- execução e captura da saída;
+- navegação básica no terminal Linux.
+- execução de comandos.
+- comandos básicos de diagnóstico de rede.
+- uso de `echo`.
+- criação de um script Bash simples.
+- execução e captura da saída.
 - versionamento do resultado no portfólio.
 
 ---
@@ -54,9 +54,9 @@ route
 
 Esses comandos permitiram observar:
 
-- interfaces;
-- endereços;
-- conectividade;
+- interfaces.
+- endereços.
+- conectividade.
 - tabela de rotas.
 
 Ao longo da disciplina também utilizaremos progressivamente os comandos modernos do `iproute2`:

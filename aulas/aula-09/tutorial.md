@@ -1,4 +1,4 @@
-# Aula 09 — DNS por dentro, BIND e primeira zona direta
+# Aula 09: DNS por dentro, BIND e primeira zona direta
 
 **Data:** 29/10/2026
 
@@ -12,15 +12,15 @@ Aula realizada em 29/10/2026, com funcionamento confirmado pelo professor. O pr�
 
 Ao final desta aula, você deverá ser capaz de:
 
-- explicar a função básica do DNS;
-- diferenciar nome, endereço IP, resolver e servidor DNS;
-- interpretar uma resposta do `dig`;
-- reconhecer registros `A`, `AAAA`, `NS`, `MX` e `CNAME`;
-- observar consultas DNS na rede;
-- instalar e preparar o BIND;
-- criar uma zona direta autoritativa para `empresa.test`;
-- validar a configuração antes de reiniciar o serviço;
-- testar a resolução diretamente contra o servidor DNS;
+- explicar a função básica do DNS.
+- diferenciar nome, endereço IP, resolver e servidor DNS.
+- interpretar uma resposta do `dig`.
+- reconhecer registros `A`, `AAAA`, `NS`, `MX` e `CNAME`.
+- observar consultas DNS na rede.
+- instalar e preparar o BIND.
+- criar uma zona direta autoritativa para `empresa.test`.
+- validar a configuração antes de reiniciar o serviço.
+- testar a resolução diretamente contra o servidor DNS.
 - aplicar uma sequência inicial de diagnóstico.
 
 ## Estado esperado ao final
@@ -98,8 +98,8 @@ resolvectl status
 
 Observe:
 
-- quais interfaces aparecem;
-- quais servidores DNS estão configurados;
+- quais interfaces aparecem.
+- quais servidores DNS estão configurados.
 - qual interface participa da resolução externa.
 
 O DNS já está sendo utilizado pelo sistema antes mesmo de instalarmos o BIND.
@@ -465,7 +465,7 @@ IN MX 10 mail.empresa.test.
 
 Define `mail.empresa.test` como servidor de e-mail da zona.
 
-Nesta aula não configuraremos um serviço de e-mail; estamos apenas criando o registro DNS.
+Nesta aula não configuraremos um serviço de e-mail. Estamos apenas criando o registro DNS.
 
 ---
 
@@ -657,15 +657,15 @@ dns/aula-09/
 
 Inclua:
 
-- explicação curta da função do DNS;
-- diferença entre consulta padrão e `dig @servidor`;
-- função dos registros `A`, `AAAA`, `NS`, `MX` e `CNAME`;
-- conteúdo de `/etc/bind/named.conf.local`;
-- conteúdo de `/etc/bind/db.empresa.test`;
-- evidência de `named-checkzone`;
-- evidência de `named` ativo;
-- evidência da porta 53;
-- consultas para `srv.empresa.test`, `cliente.empresa.test` e `www.empresa.test`;
+- explicação curta da função do DNS.
+- diferença entre consulta padrão e `dig @servidor`.
+- função dos registros `A`, `AAAA`, `NS`, `MX` e `CNAME`.
+- conteúdo de `/etc/bind/named.conf.local`.
+- conteúdo de `/etc/bind/db.empresa.test`.
+- evidência de `named-checkzone`.
+- evidência de `named` ativo.
+- evidência da porta 53.
+- consultas para `srv.empresa.test`, `cliente.empresa.test` e `www.empresa.test`.
 - uma breve descrição da sequência de diagnóstico DNS.
 
 ---

@@ -1,4 +1,4 @@
-# Aula 08 — DHCP: leases, reserva e diagnóstico
+# Aula 08: DHCP: leases, reserva e diagnóstico
 
 **Data:** 27/10/2026  
 **Duração:** 100 minutos
@@ -45,9 +45,9 @@ sudo cat /var/lib/kea/kea-leases4.csv
 
 Identifique:
 
-- endereço concedido;
-- MAC;
-- validade;
+- endereço concedido.
+- MAC.
+- validade.
 - hostname, quando disponível.
 
 ## 3. Descubra o MAC da `lab0`

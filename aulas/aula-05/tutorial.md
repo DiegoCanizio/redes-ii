@@ -1,4 +1,4 @@
-# Aula 05 — Meu Servidor de Redes II: ambiente persistente e consolidação do SSH
+# Aula 05: Meu Servidor de Redes II: ambiente persistente e consolidação do SSH
 
 **Data:** 15/10/2026  
 **Duração prevista:** 150 minutos
@@ -37,19 +37,19 @@ O objetivo desta aula é conhecer esse novo ambiente, estabelecer regras de oper
 
 Ao final da aula, você deverá conseguir:
 
-- acessar seu servidor individual pelo Windows;
-- trocar a senha inicial;
-- confirmar usuário e hostname;
-- identificar `host0` e `lab0`;
-- interpretar a rota padrão;
-- testar Internet e resolução de nomes;
-- explicar a função de cada interface;
-- consultar o serviço SSH e sua porta;
-- realizar uma alteração segura na configuração complementar do SSH;
-- validar a configuração antes de reiniciar o serviço;
-- confirmar o acesso em uma segunda sessão SSH;
-- configurar Git/GitHub no servidor persistente;
-- registrar no portfólio a configuração SSH;
+- acessar seu servidor individual pelo Windows.
+- trocar a senha inicial.
+- confirmar usuário e hostname.
+- identificar `host0` e `lab0`.
+- interpretar a rota padrão.
+- testar Internet e resolução de nomes.
+- explicar a função de cada interface.
+- consultar o serviço SSH e sua porta.
+- realizar uma alteração segura na configuração complementar do SSH.
+- validar a configuração antes de reiniciar o serviço.
+- confirmar o acesso em uma segunda sessão SSH.
+- configurar Git/GitHub no servidor persistente.
+- registrar no portfólio a configuração SSH.
 - documentar seu novo ambiente de Redes II.
 
 ---
@@ -82,7 +82,7 @@ Computador Windows
 
 ---
 
-# Parte 1 — Receba suas credenciais
+# Parte 1: Receba suas credenciais
 
 O professor fornecerá individualmente:
 
@@ -99,7 +99,7 @@ Cada aluno possui seu próprio usuário e sua própria porta de acesso.
 
 ---
 
-# Parte 2 — Primeiro acesso pelo Windows
+# Parte 2: Primeiro acesso pelo Windows
 
 Abra o PowerShell, Prompt de Comando ou Windows Terminal.
 
@@ -129,7 +129,7 @@ Digite a senha inicial.
 
 ---
 
-# Parte 3 — Troque a senha inicial
+# Parte 3: Troque a senha inicial
 
 Após entrar, altere sua senha com:
 
@@ -145,7 +145,7 @@ Depois escolha sua nova senha e confirme-a.
 
 ---
 
-# Parte 4 — Confirme onde você está
+# Parte 4: Confirme onde você está
 
 Execute:
 
@@ -171,7 +171,7 @@ srv-r2-sNN
 
 ---
 
-# Parte 5 — Conheça suas interfaces
+# Parte 5: Conheça suas interfaces
 
 Execute:
 
@@ -193,9 +193,9 @@ lab0
 
 Ela fornece:
 
-- acesso SSH;
-- Internet;
-- acesso ao GitHub;
+- acesso SSH.
+- Internet.
+- acesso ao GitHub.
 - instalação de pacotes.
 
 ### Regra
@@ -218,7 +218,7 @@ Isso é esperado.
 
 ---
 
-# Parte 6 — Observe as rotas
+# Parte 6: Observe as rotas
 
 Execute:
 
@@ -244,7 +244,7 @@ Ela deve estar relacionada à interface de gerenciamento, e não à `lab0`.
 
 ---
 
-# Parte 7 — Teste acesso externo
+# Parte 7: Teste acesso externo
 
 Teste conectividade IP:
 
@@ -270,7 +270,7 @@ getent hosts github.com
 
 ---
 
-# Parte 8 — Revise o SSH no novo servidor
+# Parte 8: Revise o SSH no novo servidor
 
 Consulte:
 
@@ -286,8 +286,8 @@ sudo ss -lntp | grep ':22'
 
 Observe:
 
-- serviço ativo;
-- processo;
+- serviço ativo.
+- processo.
 - porta em `LISTEN`.
 
 Consulte também:
@@ -300,7 +300,7 @@ O comando `sshd -T` mostra a configuração efetiva interpretada pelo servidor S
 
 ---
 
-# Parte 9 — Regra especial do novo ambiente
+# Parte 9: Regra especial do novo ambiente
 
 O acesso externo ao seu servidor depende da porta individual fornecida pelo professor e do encaminhamento até a **porta 22 do container**.
 
@@ -314,7 +314,7 @@ Nesta disciplina, quando quisermos estudar outra porta, faremos isso de forma co
 
 ---
 
-# Parte 10 — Faça backup da configuração
+# Parte 10: Faça backup da configuração
 
 Antes de alterar:
 
@@ -330,7 +330,7 @@ sudo ls -l /etc/ssh/sshd_config*
 
 ---
 
-# Parte 11 — Use um arquivo complementar
+# Parte 11: Use um arquivo complementar
 
 Em vez de alterar muitas linhas do arquivo principal, utilizaremos um arquivo complementar.
 
@@ -372,7 +372,7 @@ LoginGraceTime 60
 
 ---
 
-# Parte 12 — Valide ANTES de reiniciar
+# Parte 12: Valide ANTES de reiniciar
 
 Execute:
 
@@ -396,7 +396,7 @@ Se não houver saída, prossiga.
 
 ---
 
-# Parte 13 — Mantenha sua sessão atual aberta
+# Parte 13: Mantenha sua sessão atual aberta
 
 Não feche o terminal SSH em que você está trabalhando.
 
@@ -420,7 +420,7 @@ active
 
 ---
 
-# Parte 14 — Valide em uma SEGUNDA janela
+# Parte 14: Valide em uma SEGUNDA janela
 
 Abra outra janela do PowerShell/Prompt no Windows.
 
@@ -436,7 +436,7 @@ Essa técnica reduz o risco de perder o acesso remoto durante uma alteração de
 
 ---
 
-# Parte 15 — Consulte evidências
+# Parte 15: Consulte evidências
 
 No servidor:
 
@@ -464,7 +464,7 @@ novo acesso remoto funcionando
 
 ---
 
-# Parte 16 — Prepare Git/GitHub no servidor persistente
+# Parte 16: Prepare Git/GitHub no servidor persistente
 
 Verifique:
 
@@ -494,7 +494,7 @@ Em computadores compartilhados, encerre depois as sessões abertas no navegador.
 
 ---
 
-# Parte 17 — Clone o portfólio no servidor
+# Parte 17: Clone o portfólio no servidor
 
 Vá para seu diretório pessoal:
 
@@ -526,7 +526,7 @@ Você deverá reconhecer os commits já realizados.
 
 ---
 
-# Parte 18 — Encerre a pendência da Aula 04
+# Parte 18: Encerre a pendência da Aula 04
 
 Crie:
 
@@ -560,7 +560,7 @@ cat aula-04/ssh/90-redes2.conf
 
 ---
 
-# Parte 19 — Terceiro commit: SSH
+# Parte 19: Terceiro commit: SSH
 
 Confira antes:
 
@@ -602,7 +602,7 @@ Agora a atividade de SSH está registrada no histórico.
 
 ---
 
-# Parte 20 — Documente seu novo servidor
+# Parte 20: Documente seu novo servidor
 
 Crie:
 
@@ -658,7 +658,7 @@ Preencha com os dados do seu ambiente.
 
 ---
 
-# Parte 21 — Quarto commit: ambiente persistente
+# Parte 21: Quarto commit: ambiente persistente
 
 Confira:
 
@@ -733,13 +733,13 @@ Os nomes exatos dos commits podem variar.
 
 Ao final desta aula, você deve conseguir explicar:
 
-1. por que seu servidor agora é persistente;
-2. qual é a diferença entre `host0` e `lab0`;
-3. por que não devemos alterar `host0`;
-4. por que não devemos mudar a porta interna 22;
-5. por que `systemctl status ssh` e `ss -lntp` fornecem evidências diferentes;
-6. por que uma configuração deve ser validada antes do restart;
-7. por que mantemos a sessão SSH atual aberta enquanto testamos uma nova;
+1. por que seu servidor agora é persistente.
+2. qual é a diferença entre `host0` e `lab0`.
+3. por que não devemos alterar `host0`.
+4. por que não devemos mudar a porta interna 22.
+5. por que `systemctl status ssh` e `ss -lntp` fornecem evidências diferentes.
+6. por que uma configuração deve ser validada antes do restart.
+7. por que mantemos a sessão SSH atual aberta enquanto testamos uma nova.
 8. por que configuração e documentação devem ser versionadas.
 
 ---

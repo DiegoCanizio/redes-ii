@@ -1,8 +1,8 @@
-# Aula 03 — Interfaces, endereçamento, rotas e Netplan
+# Aula 03: Interfaces, endereçamento, rotas e Netplan
 
 **Data:** 08/10/2026  
 **Duração realizada:** 150 minutos  
-**Situação:** aula realizada — roteiro consolidado posteriormente.
+**Situação:** aula realizada. O roteiro foi consolidado posteriormente.
 
 > Esta aula utilizou o ambiente virtual disponível naquele momento. O roteiro registra os conceitos trabalhados e não exige uma nova entrega retroativa.
 
@@ -12,13 +12,13 @@
 
 Neste encontro foram abordados:
 
-- identificação de interfaces;
-- observação do endereço IPv4;
-- testes de conectividade;
-- tabela de rotas;
-- diferença entre endereço e rota;
-- alteração de endereço IPv4;
-- configuração de rede com Netplan;
+- identificação de interfaces.
+- observação do endereço IPv4.
+- testes de conectividade.
+- tabela de rotas.
+- diferença entre endereço e rota.
+- alteração de endereço IPv4.
+- configuração de rede com Netplan.
 - validação da configuração.
 
 ---

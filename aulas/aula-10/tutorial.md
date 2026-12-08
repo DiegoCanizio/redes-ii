@@ -1,4 +1,4 @@
-# Aula 10 — DNS reverso, validação e diagnóstico
+# Aula 10: DNS reverso, validação e diagnóstico
 
 **Data:** 03/11/2026
 
@@ -6,20 +6,20 @@
 
 ## Organização do encontro
 
-Encontro dedicado ao DNS reverso, PTR, validação e consultas com `dig -x`. Preserve a zona direta já validada na Aula 9. Execute as etapas 1 a 5; a etapa 6 pode ser aplicada conforme o tempo ou retomada na revisão. A conferência da integração DHCP/DNS e a introdução ao Nginx ocorrerão em 05/11.
+Encontro dedicado ao DNS reverso, PTR, validação e consultas com `dig -x`. Preserve a zona direta já validada na Aula 9. Execute as etapas 1 a 5. A etapa 6 pode ser aplicada conforme o tempo ou retomada na revisão. A conferência da integração DHCP/DNS e a introdução ao Nginx ocorrerão em 05/11.
 
 ## Objetivos
 
 Ao final desta aula, você deverá ser capaz de:
 
-- diferenciar resolução direta e reversa;
-- explicar a função do registro `PTR`;
-- compreender a estrutura `in-addr.arpa`;
-- criar uma zona reversa para `192.168.50.0/24`;
-- manter coerência entre registros `A` e `PTR`;
-- validar uma zona reversa;
-- utilizar `dig -x`;
-- aplicar diagnóstico DNS em camadas;
+- diferenciar resolução direta e reversa.
+- explicar a função do registro `PTR`.
+- compreender a estrutura `in-addr.arpa`.
+- criar uma zona reversa para `192.168.50.0/24`.
+- manter coerência entre registros `A` e `PTR`.
+- validar uma zona reversa.
+- utilizar `dig -x`.
+- aplicar diagnóstico DNS em camadas.
 - investigar uma falha sem começar por alterações aleatórias.
 
 ## Estado esperado ao final
@@ -383,13 +383,13 @@ Para DNS, investigue em camadas:
 7. conteúdo da resposta
 ```
 
-## Camada 1 — configuração
+## Camada 1: configuração
 
 ```bash
 sudo named-checkconf
 ```
 
-## Camada 2 — zona
+## Camada 2: zona
 
 Direta:
 
@@ -405,7 +405,7 @@ sudo named-checkzone \
 /etc/bind/db.192.168.50
 ```
 
-## Camada 3 — serviço
+## Camada 3: serviço
 
 ```bash
 systemctl status named --no-pager
@@ -417,13 +417,13 @@ Logs:
 sudo journalctl -u named -n 30 --no-pager
 ```
 
-## Camada 4 — porta
+## Camada 4: porta
 
 ```bash
 sudo ss -luntp | grep ':53'
 ```
 
-## Camada 5 — conectividade
+## Camada 5: conectividade
 
 A partir do cliente:
 
@@ -431,7 +431,7 @@ A partir do cliente:
 ping -c 2 192.168.50.10
 ```
 
-## Camada 6 — consulta
+## Camada 6: consulta
 
 ```bash
 dig @192.168.50.10 cliente.empresa.test A
@@ -441,7 +441,7 @@ dig @192.168.50.10 cliente.empresa.test A
 dig @192.168.50.10 -x 192.168.50.50
 ```
 
-## Camada 7 — tráfego e resposta
+## Camada 7: tráfego e resposta
 
 No servidor:
 
@@ -601,21 +601,21 @@ dns/aula-10/
 
 Inclua:
 
-- diferença entre resolução direta e reversa;
-- função de `A` e `PTR`;
-- explicação curta de `in-addr.arpa`;
-- conteúdo da zona reversa;
-- serial utilizado;
-- evidência de `named-checkzone`;
-- resultado de `dig -x 192.168.50.10`;
-- resultado de `dig -x 192.168.50.50`;
+- diferença entre resolução direta e reversa.
+- função de `A` e `PTR`.
+- explicação curta de `in-addr.arpa`.
+- conteúdo da zona reversa.
+- serial utilizado.
+- evidência de `named-checkzone`.
+- resultado de `dig -x 192.168.50.10`.
+- resultado de `dig -x 192.168.50.50`.
 - diagnóstico do incidente no formato:
-  - Sintoma;
-  - Hipótese;
-  - Teste;
-  - Evidência;
-  - Causa;
-  - Correção;
+  - Sintoma.
+  - Hipótese.
+  - Teste.
+  - Evidência.
+  - Causa.
+  - Correção.
   - Validação.
 
 ---

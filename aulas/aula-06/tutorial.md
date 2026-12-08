@@ -1,4 +1,4 @@
-# Aula 06 — Rede individual cliente-servidor com systemd-networkd
+# Aula 06: Rede individual cliente-servidor com systemd-networkd
 
 **Duração:** 100 minutos
 
@@ -24,11 +24,11 @@ O conhecimento de Netplan permanece válido para outros ambientes Ubuntu e não 
 
 ## Objetivos
 
-- distinguir `host0` e `lab0`;
-- compreender a relação entre Netplan e `systemd-networkd`;
-- configurar IPv4 persistente na `lab0`;
-- testar comunicação cliente-servidor;
-- acessar o cliente pela rede interna;
+- distinguir `host0` e `lab0`.
+- compreender a relação entre Netplan e `systemd-networkd`.
+- configurar IPv4 persistente na `lab0`.
+- testar comunicação cliente-servidor.
+- acessar o cliente pela rede interna.
 - preservar a interface administrativa.
 
 ---

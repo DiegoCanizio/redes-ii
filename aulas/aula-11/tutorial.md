@@ -1,12 +1,12 @@
-# Aula 11 — Integração DHCP + DNS e troubleshooting integrado
+# Aula 11: Integração DHCP + DNS e troubleshooting integrado
 
 **Data:** 05/11/2026
 
-**Duração:** 30 minutos previstos — conferência inicial do encontro de 150 minutos
+**Duração:** 30 minutos previstos: conferência inicial do encontro de 150 minutos
 
 ## Organização do encontro
 
-Comece conferindo `resolvectl status lab0`, `dig www.empresa.test` e `getent hosts www.empresa.test` no cliente, sem indicar `@servidor`. Se já funcionarem, preserve as configurações e avance para a Aula 12 e a introdução ao Nginx. Caso contrário, conclua as etapas 1 a 6 deste tutorial. O incidente da etapa 7 pode ser retomado em 24/11. Esta integração entrega opções DNS; não configura atualização dinâmica de registros.
+Comece conferindo `resolvectl status lab0`, `dig www.empresa.test` e `getent hosts www.empresa.test` no cliente, sem indicar `@servidor`. Se já funcionarem, preserve as configurações e avance para a Aula 12 e a introdução ao Nginx. Caso contrário, conclua as etapas 1 a 6 deste tutorial. O incidente da etapa 7 pode ser retomado em 24/11. Esta integração entrega opções DNS. Não configura atualização dinâmica de registros.
 
 ## Objetivo
 
@@ -153,10 +153,10 @@ A diferença entre os resultados ajuda a separar **servidor DNS** de **configura
 
 Em `dns/aula-11/`, registre:
 
-- opções entregues pelo DHCP;
-- saída relevante de `resolvectl`;
-- consulta direta ao BIND;
-- consulta usando o resolver do cliente;
+- opções entregues pelo DHCP.
+- saída relevante de `resolvectl`.
+- consulta direta ao BIND.
+- consulta usando o resolver do cliente.
 - incidente no formato completo de troubleshooting.
 
 ### Marco DNS + integração

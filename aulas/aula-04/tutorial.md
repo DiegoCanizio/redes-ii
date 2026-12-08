@@ -1,8 +1,8 @@
-# Aula 04 — SSH: serviço, porta, configuração e acesso remoto
+# Aula 04: SSH: serviço, porta, configuração e acesso remoto
 
 **Data:** 13/10/2026  
 **Duração realizada:** 100 minutos  
-**Situação:** aula realizada — registro do SSH será concluído na Aula 05.
+**Situação:** aula realizada. O registro do SSH será concluído na Aula 05.
 
 ---
 
@@ -28,13 +28,13 @@ Também foi utilizado o **Prompt/terminal do Windows como cliente SSH**.
 
 ## Objetivos trabalhados
 
-- compreender a função do SSH;
-- identificar cliente e servidor SSH;
-- consultar o estado do serviço;
-- observar a porta em escuta;
-- conectar remotamente;
-- observar e alterar a configuração do `sshd`;
-- validar alterações;
+- compreender a função do SSH.
+- identificar cliente e servidor SSH.
+- consultar o estado do serviço.
+- observar a porta em escuta.
+- conectar remotamente.
+- observar e alterar a configuração do `sshd`.
+- validar alterações.
 - utilizar o Windows como cliente.
 
 ---

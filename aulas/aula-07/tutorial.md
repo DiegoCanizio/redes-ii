@@ -1,4 +1,4 @@
-# Aula 07 — Troubleshooting e DHCP inicial
+# Aula 07: Troubleshooting e DHCP inicial
 
 **Data:** 22/10/2026  
 **Duração:** 150 minutos
@@ -19,7 +19,7 @@ cli-r2-sNN
 lab0 = DHCP
 ```
 
-## Parte 1 — Conheça o estado saudável
+## Parte 1: Conheça o estado saudável
 
 No servidor:
 
@@ -40,7 +40,7 @@ ip route
 ping -c 3 192.168.50.10
 ```
 
-## Parte 2 — Método de troubleshooting
+## Parte 2: Método de troubleshooting
 
 ```text
 Sintoma
@@ -52,7 +52,7 @@ Sintoma
 → Validação
 ```
 
-## Parte 3 — ARP e ICMP
+## Parte 3: ARP e ICMP
 
 No servidor:
 
@@ -69,7 +69,7 @@ ping -c 3 192.168.50.10
 
 Identifique ARP antes do primeiro ICMP.
 
-## Parte 4 — Serviço, porta e log
+## Parte 4: Serviço, porta e log
 
 No servidor:
 
@@ -87,7 +87,7 @@ ss         → socket/porta
 journalctl → eventos
 ```
 
-## Parte 5 — Por que DHCP?
+## Parte 5: Por que DHCP?
 
 Até agora o cliente possui endereço configurado manualmente. Em uma rede com muitos clientes, queremos automatizar a entrega de parâmetros.
 
@@ -108,7 +108,7 @@ servidor → UDP/67
 cliente  → UDP/68
 ```
 
-## Parte 6 — Instale o Kea no servidor
+## Parte 6: Instale o Kea no servidor
 
 ```bash
 sudo apt update
@@ -155,7 +155,7 @@ Use como configuração inicial:
 }
 ```
 
-## Parte 7 — Valide antes de reiniciar
+## Parte 7: Valide antes de reiniciar
 
 ```bash
 python3 -m json.tool /etc/kea/kea-dhcp4.conf >/dev/null
@@ -170,7 +170,7 @@ systemctl is-active kea-dhcp4-server
 sudo ss -lunp | grep ':67'
 ```
 
-## Parte 8 — Capture o DHCP
+## Parte 8: Capture o DHCP
 
 No servidor:
 
@@ -178,7 +178,7 @@ No servidor:
 sudo tcpdump -i lab0 -nn -vvv 'udp port 67 or udp port 68'
 ```
 
-## Parte 9 — Mude o cliente para DHCP
+## Parte 9: Mude o cliente para DHCP
 
 No cliente:
 
@@ -215,7 +215,7 @@ sudo systemctl restart systemd-networkd
 
 A conexão SSH pela antiga `.20` pode cair. Isso é esperado.
 
-## Parte 10 — Descubra a concessão
+## Parte 10: Descubra a concessão
 
 No servidor:
 
@@ -240,12 +240,12 @@ ssh SEU_USUARIO@IP_RECEBIDO
 
 Crie `dhcp/aula-07/README.md` e registre:
 
-- estado inicial da rede;
-- método de troubleshooting;
-- pool configurado;
-- endereço concedido;
-- mensagens DHCP observadas;
-- evidência de UDP/67;
+- estado inicial da rede.
+- método de troubleshooting.
+- pool configurado.
+- endereço concedido.
+- mensagens DHCP observadas.
+- evidência de UDP/67.
 - diferença entre endereço estático e DHCP.
 
 ## Fechamento

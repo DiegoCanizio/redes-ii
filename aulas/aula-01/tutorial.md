@@ -1,8 +1,8 @@
-# Aula 01 — Git, GitHub e início do portfólio
+# Aula 01: Git, GitHub e início do portfólio
 
 **Data:** 01/10/2026  
 **Duração realizada:** 150 minutos  
-**Situação:** aula realizada — roteiro consolidado posteriormente.
+**Situação:** aula realizada. O roteiro foi consolidado posteriormente.
 
 > Este material registra o que foi desenvolvido no encontro. Não cria uma nova atividade retroativa.
 
@@ -12,13 +12,13 @@
 
 Ao longo da aula foram apresentados:
 
-- organização da disciplina;
-- repositório oficial de materiais;
-- portfólio individual no Classroom 50;
-- diferença entre Git e GitHub;
-- GitHub CLI (`gh`);
-- autenticação de uma máquina no GitHub;
-- clonagem do repositório individual;
+- organização da disciplina.
+- repositório oficial de materiais.
+- portfólio individual no Classroom 50.
+- diferença entre Git e GitHub.
+- GitHub CLI (`gh`).
+- autenticação de uma máquina no GitHub.
+- clonagem do repositório individual.
 - fluxo `status → add → commit → push`.
 
 ---
@@ -33,8 +33,8 @@ https://github.com/DiegoCanizio/redes-ii
 
 É utilizado para consultar:
 
-- tutoriais;
-- materiais;
+- tutoriais.
+- materiais.
 - arquivos de apoio.
 
 Não é o destino dos commits do estudante.
