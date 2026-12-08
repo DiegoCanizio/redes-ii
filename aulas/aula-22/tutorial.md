@@ -35,7 +35,7 @@ Um firewall de pacotes decide com base em endereços, protocolos, portas, interf
 | policy | Decisão padrão ao final da base chain |
 | handle | Identificador de uma regra para alteração seletiva |
 
-iptables é a interface tradicional. Nftables é a tecnologia principal da prática. iptables pode usar backend nft (veja a versão). Não implemente duas políticas concorrentes.
+A interface tradicional é o `iptables`, mas nesta prática utilizaremos o `nftables`. O `iptables` também pode usar o backend nft, o que pode ser verificado consultando a versão. Não implemente duas políticas concorrentes.
 
 ## 2. Antes de tocar no firewall
 

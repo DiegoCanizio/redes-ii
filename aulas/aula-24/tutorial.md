@@ -12,7 +12,7 @@ flowchart LR
  C -. "acesso direto" .-> W
 ```
 
-Um proxy recebe a requisição e abre sua própria conexão à origem. Diferentemente do NAT, são conexões distintas. ACL define uma condição. Http_access decide pela primeira regra aplicável. Uma regra pode exigir várias ACLs simultaneamente (AND). HTTPS normalmente usa CONNECT: sem interceptação TLS, não se conhece o caminho ou conteúdo criptografado. Nesta prática CONNECT é negado. Não faça SSL Bump nem proxy aberto.
+Um proxy recebe a requisição e abre sua própria conexão à origem. Diferentemente do NAT, são conexões distintas. Uma ACL define uma condição. A diretiva `http_access` decide pela primeira regra aplicável. Uma regra pode exigir várias ACLs simultaneamente (AND). HTTPS normalmente usa CONNECT: sem interceptação TLS, não se conhece o caminho ou conteúdo criptografado. Nesta prática CONNECT é negado. Não faça SSL Bump nem proxy aberto.
 
 ## 2. Preparação (20 min)
 
@@ -128,7 +128,7 @@ for nome in educacao noticias jogos; do
       -sS -o /dev/null -w '%{http_code}\n' "http://$nome.$dominio:8000/"
 done
 ```
-Esperado: 200, 200, 403. 000 significa falha sem resposta HTTP; 503 indica problema de comunicação/resolução da origem. No servidor:
+Esperado: 200, 200, 403. O código 000 significa que não houve resposta HTTP. O status 503 indica indisponibilidade do serviço e, neste laboratório, pode estar associado a problemas de comunicação ou resolução da origem. No servidor:
 ```bash
 sudo tail -n 20 /var/log/squid/access.log
 sudo journalctl -u squid -n 30 --no-pager
