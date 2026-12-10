@@ -21,22 +21,17 @@ Professor EBTT — Instituto Federal do Acre (IFAC)
 
 Redes de Computadores II dá continuidade aos conhecimentos desenvolvidos em Redes de Computadores I, com maior ênfase na **implantação, configuração, operação e diagnóstico de serviços de rede**.
 
-Ao longo da disciplina, serão trabalhados serviços e tecnologias relacionados a:
+Os conteúdos abordados no semestre 2026/2 foram:
 
-- configuração de rede no Linux;
-- SSH e administração remota;
-- captura e análise de tráfego;
-- DHCP;
-- DNS;
-- HTTP e HTTPS;
-- FTP, SFTP e SCP;
-- SMTP, POP3 e IMAP;
-- TLS e certificados;
-- firewall com `nftables`;
-- proxy e filtragem de conteúdo;
-- monitoramento e gerenciamento de redes;
-- SNMP e Docker/Compose (complementares, não previstos no encerramento de 2026);
-- integração e reconstrução de serviços.
+- Administração Linux, endereçamento, roteamento e acesso remoto por SSH.
+- Captura de pacotes, diagnóstico e documentação de serviços.
+- DHCP com Kea e DNS com BIND.
+- HTTP e Nginx.
+- FTP com vsftpd e os modos ativo e passivo.
+- SMTP com Postfix, POP3 e IMAP4 com Dovecot.
+- Segurança de transporte com TLS e certificados.
+- Firewall de pacotes com nftables, encaminhamento e NAT.
+- Firewall de conteúdo com proxy Squid e políticas de acesso.
 
 A disciplina possui forte componente prático. O objetivo não é apenas executar comandos, mas compreender **o que está acontecendo, como verificar se funcionou e como diagnosticar quando não funcionar**.
 
@@ -75,7 +70,7 @@ Nas primeiras aulas, os roteiros serão mais detalhados e guiados. Ao longo do s
 
 ## Ambiente de laboratório
 
-Cada estudante utiliza um servidor persistente srv-r2-sNN e cliente cli-r2-sNN. A rede de laboratório usa lab0 (192.168.50.0/24); servidor 192.168.50.10 e cliente por DHCP. host0 é gerenciamento: não alterar, nem mudar porta interna 22 ou rota padrão. Não recrie containers. A configuração e os testes devem ser documentados no repositório individual.
+Cada estudante utiliza um servidor persistente srv-r2-sNN e um cliente cli-r2-sNN. A rede de laboratório usa lab0 (192.168.50.0/24), com servidor em 192.168.50.10 e cliente por DHCP. A interface host0 é reservada ao gerenciamento. Não altere essa interface, a porta interna 22 ou a rota padrão. Não recrie containers. A configuração e os testes devem ser documentados no repositório individual.
 
 ## Entregas no Classroom 50
 
@@ -83,4 +78,6 @@ Use seu repositório individual já vinculado à turma, não este repositório p
 
 ## Aulas
 
-[Consulte os tutoriais das Aulas 01 a 26](aulas/README.md).
+[Consulte os materiais das Aulas 01 a 24](aulas/README.md).
+
+O conteúdo da disciplina encerra na Aula 24, em 10/12/2026. Os encontros de 11/12 (Aula 25, consolidação dos repositórios) e 15/12 (Aula 26, prova) não introduzem conteúdo novo. As orientações da prova serão comunicadas pelo professor.

@@ -80,7 +80,7 @@ Aqui não são publicados:
 - chaves privadas.
 - anotações exclusivas do professor.
 
-## Segundo bloco: encerramento (Aulas 17 a 26)
+## Segundo bloco: Aulas 17 a 24
 
 - [Aula 17: FTP ativo/passivo](aula-17/tutorial.md)
 - [Aula 18: SMTP e Postfix](aula-18/tutorial.md)
@@ -90,14 +90,14 @@ Aqui não são publicados:
 - [Aula 22: Firewall de pacotes e INC-022](aula-22/tutorial.md)
 - [Aula 23: Firewall de borda e NAT](aula-23/tutorial.md)
 - [Aula 24: Squid e INC-024](aula-24/tutorial.md)
-- [Aula 25: Comissionamento e portfólio](aula-25/tutorial.md)
-- [Aula 26: Avaliação](aula-26/tutorial.md)
 
 | Data | Tempos | Atividade |
 |---|---:|---|
 | 08/12 | 1 + 3 | Finalizar INC-020/021. Aula 22 |
-| 10/12 | 1 + 2 | Aulas 23 e 24 |
-| 11/12 | 3 | Aula 25: finalizar repositórios |
-| 15/12 | 3 | Aula 26: avaliação |
+| 10/12 | 1 + 2 | Aulas 23 e 24. Encerramento do conteúdo |
+| 11/12 | 3 | Aula 25: consolidação dos repositórios individuais |
+| 15/12 | 3 | Aula 26: prova |
 
-Segurança: entrega única em seguranca/aula-24/README.md, finalizada em 11/12. Aulas 20, 22, 23 e 25 não exigem entregas independentes. As aulas 27 a 30 foram absorvidas ou substituídas. Não há novas tarefas relativas a esses blocos. 
+O conteúdo se encerra na Aula 24. A Aula 25 é destinada exclusivamente à consolidação dos repositórios individuais e a Aula 26 à prova, sem novos tutoriais ou conteúdos. As orientações da avaliação serão comunicadas pelo professor.
+
+A entrega integrada de segurança permanece em `seguranca/aula-24/README.md`, com finalização em 11/12. A Aula 20 não tem entrega separada. As Aulas 22 e 23 integram a entrega da Aula 24. A Aula 25 não exige uma nova entrega autônoma.
