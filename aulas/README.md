@@ -98,6 +98,6 @@ Aqui não são publicados:
 | 11/12 | 3 | Aula 25: consolidação dos repositórios individuais |
 | 15/12 | 3 | Aula 26: prova |
 
-O conteúdo se encerra na Aula 24. A Aula 25 é destinada exclusivamente à consolidação dos repositórios individuais e a Aula 26 à prova, sem novos tutoriais ou conteúdos. As orientações da avaliação serão comunicadas pelo professor.
+O conteúdo se encerra na Aula 24. A Aula 25 é destinada exclusivamente à consolidação dos repositórios individuais. Consulte o [roteiro de recuperação e consolidação](aula-25/consolidacao.md) e a [ferramenta local de incidentes](../arquivos/aula-25/recuperar-incidentes.sh). A Aula 26 é destinada à prova. Não há conteúdo novo nesses encontros. As orientações da avaliação serão comunicadas pelo professor.
 
 A entrega integrada de segurança permanece em `seguranca/aula-24/README.md`, com finalização em 11/12. A Aula 20 não tem entrega separada. As Aulas 22 e 23 integram a entrega da Aula 24. A Aula 25 não exige uma nova entrega autônoma.

@@ -80,4 +80,4 @@ Use seu repositório individual já vinculado à turma, não este repositório p
 
 [Consulte os materiais das Aulas 01 a 24](aulas/README.md).
 
-O conteúdo da disciplina encerra na Aula 24, em 10/12/2026. Os encontros de 11/12 (Aula 25, consolidação dos repositórios) e 15/12 (Aula 26, prova) não introduzem conteúdo novo. As orientações da prova serão comunicadas pelo professor.
+O conteúdo da disciplina encerra na Aula 24, em 10/12/2026. Para a consolidação, consulte o [roteiro de recuperação da Aula 25](aulas/aula-25/consolidacao.md). Os encontros de 11/12 (Aula 25, consolidação dos repositórios) e 15/12 (Aula 26, prova) não introduzem conteúdo novo. As orientações da prova serão comunicadas pelo professor.
